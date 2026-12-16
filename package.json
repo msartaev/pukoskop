@@ -2,7 +2,7 @@
   "name": "pukoskop",
   "version": "1.0.0",
   "private": true,
-  "description": "Шуточный анализатор звука и генератор меню дня",
+  "description": "Пукоскоп — анализ звука и меню дня",
   "type": "module",
   "scripts": {
     "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc && node -e \"require('node:fs').cpSync('public','dist',{ recursive: true })\"",
