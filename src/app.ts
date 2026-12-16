@@ -88,7 +88,7 @@ async function start(mode: Mode, input?: File) {
       clip = await job.record(() => setState("record"), meter);
     } else if (mode === "demo") {
       setState("demo");
-      clip = await job.demo(demoIndex++, meter);
+      clip = await job.demo(demoIndex, meter);
     } else {
       setState("file");
       clip = await job.fromFile(input!);
@@ -97,7 +97,7 @@ async function start(mode: Mode, input?: File) {
     const stats = analyze(clip.samples, clip.rate);
     if (!stats) throw new InputError("Слышу только тишину. Попробуй ещё раз или хлопни в ладоши.");
     resetSession();
-    render(buildReport(stats), mode);
+    render(buildReport(stats, mode === "demo" ? demoIndex++ : undefined), mode);
   } catch (e) {
     if (job && session !== job) return;
     resetSession();
@@ -129,19 +129,23 @@ function render(report: Report, mode: Mode) {
   el("duration").textContent = duration(report.stats.seconds);
   el("peak").textContent = peak(report.stats.peakDb);
   el("bursts").textContent = String(report.stats.bursts);
-  el("dishes").replaceChildren(...report.rows.map(({meal, dish, kcal}) => {
+  el("dishes").replaceChildren(...report.rows.map(({meal, dish, grams, kcal}) => {
     const row = document.createElement("div");
     row.className = "meal";
     const name = document.createElement("small");
     name.textContent = meal;
+    const weight = document.createElement("span");
+    weight.className = "grams";
+    weight.textContent = grams + " г";
     const item = document.createElement("span");
     item.className = "dish";
     item.textContent = dish;
     const energy = document.createElement("b");
     energy.textContent = calories(kcal);
-    row.append(name, item, energy);
+    row.append(name, item, weight, energy);
     return row;
   }));
+  el("weight").textContent = report.totalGrams.toLocaleString("ru-RU") + " г";
   el("calories").textContent = calories(report.total);
   el("home").hidden = true;
   el("result").hidden = false;
