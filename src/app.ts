@@ -1,3 +1,4 @@
+import { createCounter, totalText } from "./metrics.js";
 import { boostyProfile } from "./config.js";
 import { Session, InputError, type Mode, type Clip, type Meter } from "./audio.js";
 import { waves } from "./display.js";
@@ -31,7 +32,16 @@ let t = copy[lang];
 let lastError: Key | undefined;
 let current: {report: Report; mode: Mode} | undefined;
 
+let total: number | undefined;
+function displayTotal(n: number) {
+  total = n;
+  el("totalText").textContent = totalText(n, lang);
+  el("counter").hidden = false;
+}
+const counter = createCounter(location, displayTotal);
+
 function translate() {
+  if (total !== undefined) displayTotal(total);
   t = copy[lang];
   language.value = lang;
   document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;
@@ -123,7 +133,7 @@ async function start(mode: Mode, input?: File) {
       clip = await job.record(() => setState("record"), meter);
     } else if (mode === "demo") {
       setState("demo");
-      clip = await job.demo(demoIndex, meter);
+      clip = await job.demo(demoIndex, meter, () => { void counter.send("demo"); });
     } else {
       setState("file");
       clip = await job.fromFile(input!);
@@ -133,6 +143,7 @@ async function start(mode: Mode, input?: File) {
     if (!stats) throw new InputError("silent");
     resetSession();
     render(buildReport(stats, mode === "demo" ? demoIndex++ : undefined), mode);
+    void counter.send(mode === "demo" ? "sample" : "analysis");
   } catch (e) {
     if (job && session !== job) return;
     resetSession();
@@ -234,6 +245,7 @@ share.addEventListener("click", async () => {
   }
   const version = generation;
   try {
+    void counter.send("share");
     await navigator.share(data);
   } catch (e) {
     if (version !== generation || (e instanceof DOMException && e.name === "AbortError")) return;
@@ -282,3 +294,13 @@ if (/^https:\/\/boosty\.to\/[a-z\d_.-]+\/?$/i.test(boostyProfile)) {
 }
 
 translate();
+
+
+// A preloaded or background tab becomes a visit only once it is visible.
+function onVisible() {
+  if (document.visibilityState !== "visible") return;
+  document.removeEventListener("visibilitychange", onVisible);
+  void counter.open();
+}
+document.addEventListener("visibilitychange", onVisible);
+onVisible();

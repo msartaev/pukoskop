@@ -20,7 +20,9 @@
 
 Your browser processes the audio in memory. Recording stops when you leave the tab. Fartscope never uploads the recording or saves your reports. It remembers your language choice and recent scene numbers when browser storage is available. The [home page](https://msartaev.github.io/pukoskop/) uses your saved choice, then your browser languages, then English. A shared link opens its own language without changing that preference.
 
-The app is free, with no accounts or analytics. The optional Boosty link stays hidden unless you set a public profile in [src/config.ts](src/config.ts) and rebuild.
+The public total includes completed microphone and file reports. Demos are excluded. Only the GitHub Pages app sends event types to the counter. It stores daily totals in Moscow time for visits, completed reports (including demos), demo starts and Share taps. The browser remembers the last opening time to group openings less than 30 minutes apart into one visit.
+
+The app is free and requires no account. The optional Boosty link stays hidden unless you set a public profile in [src/config.ts](src/config.ts) and rebuild.
 
 ## Under the hood
 

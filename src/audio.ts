@@ -125,7 +125,7 @@ export class Session {
     return {samples: samples.slice(0, cursor), rate};
   }
 
-  async demo(index: number, meter: Meter): Promise<Clip> {
+  async demo(index: number, meter: Meter, onStart?: () => void): Promise<Clip> {
     const ctx = this.context;
     await ctx.resume();
     if (this.cancelled) throw new Error("cancelled");
@@ -150,6 +150,7 @@ export class Session {
       node.onended = () => resolve();
       this.timer = window.setTimeout(() => reject(new InputError("demoTimeout")), 6000);
       node.start();
+      onStart?.();
       update();
     });
     return {samples, rate};

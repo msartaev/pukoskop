@@ -20,7 +20,9 @@
 
 El navegador procesa el audio en memoria. Si sales de la pestaña, la grabación se detiene. El Pedómetro no sube el audio a ningún servidor ni guarda tus informes. Si el almacenamiento local está disponible, recuerda tu idioma y los números de las escenas recientes. La [página principal](https://msartaev.github.io/pukoskop/) usa primero tu preferencia, después los idiomas del navegador y, en último lugar, el inglés. Un enlace compartido abre su propia versión sin cambiar tu preferencia.
 
-La aplicación es gratuita, sin cuentas ni seguimiento de uso. Para mostrar el enlace opcional de apoyo, añade un perfil público de Boosty en [src/config.ts](src/config.ts) y vuelve a compilar el proyecto.
+El total público incluye los informes de grabaciones y archivos, sin las demos. Solo la versión de GitHub Pages envía el tipo de acción al contador. Se guardan totales diarios según la hora de Moscú de visitas, informes completados (incluidas las demos), inicios de la demo y toques en Compartir. El navegador recuerda la última apertura y agrupa las aperturas separadas por menos de 30 minutos en una visita.
+
+La aplicación es gratuita y no requiere una cuenta. Para mostrar el enlace opcional de apoyo, añade un perfil público de Boosty en [src/config.ts](src/config.ts) y vuelve a compilar el proyecto.
 
 ## Cómo funciona
 

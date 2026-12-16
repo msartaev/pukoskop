@@ -20,7 +20,9 @@ Tombol **Bagikan** mengirim gambar PNG berukuran 1080 × 1350 dengan pesan “Co
 
 Browser memproses audio di memori. Rekaman berhenti saat kamu meninggalkan tab. Kentutologi tidak mengunggah rekaman atau menyimpan laporanmu. Jika penyimpanan lokal tersedia, aplikasi mengingat bahasa pilihanmu dan nomor cerita yang baru muncul. [Halaman utama](https://msartaev.github.io/pukoskop/) mengutamakan bahasa pilihanmu, lalu bahasa browser, dan terakhir bahasa Inggris. Tautan yang dibagikan membuka versi bahasanya sendiri tanpa mengubah pilihanmu.
 
-Aplikasi ini gratis, tanpa akun dan tanpa pelacakan penggunaan. Untuk menampilkan tautan dukungan sukarela, isi profil publik Boosty di [src/config.ts](src/config.ts) lalu bangun ulang aplikasi.
+Total publik hanya mencakup laporan yang selesai dari mikrofon dan file. Demo tidak ikut dihitung. Hanya versi GitHub Pages yang mengirim jenis aktivitas ke penghitung. Data yang disimpan berupa jumlah harian menurut waktu Moskow untuk kunjungan, laporan selesai (termasuk demo), demo yang dimulai, dan ketukan Bagikan. Browser mengingat waktu terakhir aplikasi dibuka. Jika jaraknya kurang dari 30 menit, kunjungan tetap dihitung sekali.
+
+Aplikasi ini gratis dan tidak memerlukan akun. Untuk menampilkan tautan dukungan sukarela, isi profil publik Boosty di [src/config.ts](src/config.ts) lalu bangun ulang aplikasi.
 
 ## Cara kerja
 

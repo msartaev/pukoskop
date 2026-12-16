@@ -220,3 +220,9 @@ h1{text-wrap:balance}
   #result .controls{grid-template-columns:1fr 1.15fr}
 }
 @media print{#copyInvite,#manualCopy{display:none!important}}
+
+#counter{display:flex;align-items:center;justify-content:center;gap:7px;margin:14px auto 0;font-weight:700;font-size:1rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#counter img{flex:none;transform:rotate(-6deg)}
+#result:not([hidden])+#counter{margin-top:24px}
+@media(max-width:680px){#counter{font-size:.92rem;margin-top:10px}}
+@media print{#counter{display:none}}
