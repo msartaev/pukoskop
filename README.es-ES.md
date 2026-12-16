@@ -1,12 +1,12 @@
 <img align="right" src="public/puff.svg" width="114" alt="">
 
-# Pukoskop
+# Pedómetro
 
 [English](README.md) · [Русский](README.ru-RU.md) · **Español** · [Bahasa Indonesia](README.id-ID.md) · [简体中文](README.zh-CN.md)
 
 **Un pedo, cuatro platos.** Graba unos segundos y descubre qué comiste hoy. ¿Sopa de guisantes con música dentro? ¿Un poco de caviar de escorpión hambriento? El gato quiere que conste en acta que él no fue.
 
-**[Probar Pukoskop →](https://msartaev.github.io/pukoskop/es.html)**
+**[Probar el Pedómetro →](https://msartaev.github.io/pukoskop/es.html)**
 
 ## Cómo probarlo
 
@@ -14,11 +14,11 @@
 2. Para obtener tu propio informe, pulsa **Grabar un pedo**. Tienes siete segundos. Pulsa **Listo** para terminar antes o elige un archivo de audio de hasta un minuto y 10 MB.
 3. Consulta la duración, el pico de la señal y el número de ráfagas junto a tu menú. Puedes cambiar de idioma en la pantalla de resultados. La escena, los platos y las porciones se mantienen.
 
-**Compartir** envía una imagen PNG de 1080 × 1350 con el mensaje «¡Prueba Pukoskop!» y un enlace a la versión que estás usando. Si la aplicación de mensajería omite el texto, pulsa **Copiar invitación con enlace**. Si el navegador no permite compartir archivos, puedes descargar la tarjeta.
+**Compartir** envía una imagen PNG de 1080 × 1350 con el mensaje «¡Prueba el Pedómetro!» y un enlace a la versión que estás usando. Si la aplicación de mensajería omite el texto, pulsa **Copiar invitación con enlace**. Si el navegador no permite compartir archivos, puedes descargar la tarjeta.
 
 ## Qué se queda en tu dispositivo
 
-El navegador procesa el audio en memoria. Si sales de la pestaña, la grabación se detiene. Pukoskop no sube el audio a ningún servidor ni guarda tus informes. Si el almacenamiento local está disponible, recuerda tu idioma y los números de las escenas recientes. La [página principal](https://msartaev.github.io/pukoskop/) usa primero tu preferencia, después los idiomas del navegador y, en último lugar, el inglés. Un enlace compartido abre su propia versión sin cambiar tu preferencia.
+El navegador procesa el audio en memoria. Si sales de la pestaña, la grabación se detiene. El Pedómetro no sube el audio a ningún servidor ni guarda tus informes. Si el almacenamiento local está disponible, recuerda tu idioma y los números de las escenas recientes. La [página principal](https://msartaev.github.io/pukoskop/) usa primero tu preferencia, después los idiomas del navegador y, en último lugar, el inglés. Un enlace compartido abre su propia versión sin cambiar tu preferencia.
 
 La aplicación es gratuita, sin cuentas ni seguimiento de uso. Para mostrar el enlace opcional de apoyo, añade un perfil público de Boosty en [src/config.ts](src/config.ts) y vuelve a compilar el proyecto.
 

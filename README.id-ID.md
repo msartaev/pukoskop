@@ -1,12 +1,12 @@
 <img align="right" src="public/puff.svg" width="114" alt="">
 
-# Pukoskop
+# Kentutologi
 
 [English](README.md) · [Русский](README.ru-RU.md) · [Español](README.es-ES.md) · **Bahasa Indonesia** · [简体中文](README.zh-CN.md)
 
 **Sekali kentut, empat hidangan.** Rekam beberapa detik dan lihat apa saja yang kamu makan hari ini. Sup kacang polong berisi musik? Sedikit kaviar kalajengking lapar? Si kucing minta dicatat bahwa kali ini bukan dia pelakunya.
 
-**[Coba Pukoskop →](https://msartaev.github.io/pukoskop/id.html)**
+**[Coba Kentutologi →](https://msartaev.github.io/pukoskop/id.html)**
 
 ## Cara mencoba
 
@@ -14,11 +14,11 @@
 2. Untuk membuat laporanmu sendiri, ketuk **Rekam kentut**. Waktumu tujuh detik. Ketuk **Selesai** untuk berhenti lebih awal atau pilih berkas audio berdurasi maksimal satu menit dengan ukuran hingga 10 MB.
 3. Lihat durasi, tingkat suara tertinggi, jumlah letupan, dan menu harianmu. Kamu bisa mengganti bahasa langsung di layar hasil. Cerita, hidangan, dan porsinya tetap sama.
 
-Tombol **Bagikan** mengirim gambar PNG berukuran 1080 × 1350 dengan pesan “Coba Pukoskop, yuk!” dan tautan ke versi bahasa yang sama. Kalau aplikasi obrolan menghilangkan keterangannya, ketuk **Salin undangan beserta tautan**. Kalau browser tidak mendukung berbagi berkas, kamu bisa mengunduh kartunya.
+Tombol **Bagikan** mengirim gambar PNG berukuran 1080 × 1350 dengan pesan “Coba Kentutologi, yuk!” dan tautan ke versi bahasa yang sama. Kalau aplikasi obrolan menghilangkan keterangannya, ketuk **Salin undangan beserta tautan**. Kalau browser tidak mendukung berbagi berkas, kamu bisa mengunduh kartunya.
 
 ## Yang tersimpan di perangkatmu
 
-Browser memproses audio di memori. Rekaman berhenti saat kamu meninggalkan tab. Pukoskop tidak mengunggah rekaman atau menyimpan laporanmu. Jika penyimpanan lokal tersedia, aplikasi mengingat bahasa pilihanmu dan nomor cerita yang baru muncul. [Halaman utama](https://msartaev.github.io/pukoskop/) mengutamakan bahasa pilihanmu, lalu bahasa browser, dan terakhir bahasa Inggris. Tautan yang dibagikan membuka versi bahasanya sendiri tanpa mengubah pilihanmu.
+Browser memproses audio di memori. Rekaman berhenti saat kamu meninggalkan tab. Kentutologi tidak mengunggah rekaman atau menyimpan laporanmu. Jika penyimpanan lokal tersedia, aplikasi mengingat bahasa pilihanmu dan nomor cerita yang baru muncul. [Halaman utama](https://msartaev.github.io/pukoskop/) mengutamakan bahasa pilihanmu, lalu bahasa browser, dan terakhir bahasa Inggris. Tautan yang dibagikan membuka versi bahasanya sendiri tanpa mengubah pilihanmu.
 
 Aplikasi ini gratis, tanpa akun dan tanpa pelacakan penggunaan. Untuk menampilkan tautan dukungan sukarela, isi profil publik Boosty di [src/config.ts](src/config.ts) lalu bangun ulang aplikasi.
 

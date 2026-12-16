@@ -5,7 +5,7 @@ import { analyze, buildReport, type Report } from "./sound.js";
 import { copy, type Key, type Language } from "./copy.js";
 import { initialLanguage, selectLanguage } from "./language.js";
 import { localize } from "./reports.js";
-import { invitation, shareOptions } from "./share.js";
+import { cardFileName, invitation, shareOptions } from "./share.js";
 import { makeCard, duration, peak, calories, gramsText } from "./card.js";
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -191,7 +191,7 @@ function render(original: Report, mode: Mode, switching = false) {
   button(share, "shareIcon", t.prepare);
   void makeCard(report, el<HTMLImageElement>("puff"), label, lang).then(blob => {
     if (version !== generation) return;
-    download.download = lang === "en" ? "fartscope.png" : "pukoskop.png";
+    download.download = cardFileName(lang);
     picture = new File([blob], download.download, {type: "image/png"});
     download.href = URL.createObjectURL(blob);
     const data = shareOptions(lang, picture);

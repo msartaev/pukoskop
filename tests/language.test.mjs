@@ -4,7 +4,7 @@ import {readFile} from "node:fs/promises";
 import {copy} from "../dist/copy.js";
 import {catalogs, dishName, localize} from "../dist/reports.js";
 import {chooseLanguage} from "../dist/language.js";
-import {shareOptions, invitation, link} from "../dist/share.js";
+import {cardFileName, shareOptions, invitation, link} from "../dist/share.js";
 import {analyze, example, buildReport} from "../dist/sound.js";
 import {sceneList} from "../dist/events.js";
 import {pantry} from "../dist/pantry.js";
@@ -22,8 +22,20 @@ test("explicit link, preference, first supported browser language and fallback",
   assert.equal(calories(2345,"zh"), "2,345千卡");
 });
 
+const editions = {
+  ru: ["Пукоскоп", "Попробуй Пукоскоп!", "pukoskop.png"],
+  en: ["Fartscope", "Try Fartscope!", "fartscope.png"],
+  es: ["Pedómetro", "¡Prueba el Pedómetro!", "pedómetro.png"],
+  id: ["Kentutologi", "Coba Kentutologi, yuk!", "kentutologi.png"],
+  zh: ["一屁了然", "快来试试「一屁了然」！", "一屁了然.png"]
+};
+
 for (const [lang, words] of Object.entries(copy)) {
   test(lang + " shared page, preview, PNG caption and link-only share", async () => {
+    const [brand, invite, fileName] = editions[lang];
+    assert.equal(words.brand, brand);
+    assert.equal(words.invite, invite);
+    assert.equal(cardFileName(lang), fileName);
     const url = new URL(link(lang));
     assert.equal(url.origin, "https://msartaev.github.io");
     assert.equal(url.pathname, "/pukoskop/"+lang+".html");
@@ -45,7 +57,12 @@ for (const [lang, words] of Object.entries(copy)) {
       assert.doesNotMatch(html, /Pukoskop/i);
       assert.equal(invitation(lang), "Try Fartscope!\nhttps://msartaev.github.io/pukoskop/en.html");
     }
-    const card = new File(["test"], lang === "en" ? "fartscope.png" : "pukoskop.png", {type:"image/png"});
+    assert.ok(html.includes("<title>" + brand + " — " + words.headline + "</title>"));
+    assert.ok(html.includes('data-i18n="brand">' + brand + '<'));
+    assert.ok(words.menu.includes(brand));
+    assert.ok(words.faqReport.includes(brand));
+    assert.doesNotMatch(JSON.stringify(words), /Pukoskop|噗噗镜/);
+    const card = new File(["test"], cardFileName(lang), {type:"image/png"});
     const message = words.invite + "\n" + url.href;
     if (lang === "ru") assert.equal(message, "Попробуй Пукоскоп!\nhttps://msartaev.github.io/pukoskop/ru.html");
     assert.equal(invitation(lang), message);
@@ -122,6 +139,8 @@ test("every README links to all other translations and opens its own app languag
     const doc = await readFile(file, "utf8");
     assert.ok(doc.includes("# " + copy[lang].brand + "\n"));
     assert.ok(doc.includes("](" + link(lang) + ")"));
+    assert.ok(doc.includes(copy[lang].invite));
+    assert.doesNotMatch(doc, /Pukoskop|噗噗镜/);
     for (const other of Object.values(files)) {
       assert.equal(doc.includes("](" + other + ")"), file !== other);
     }

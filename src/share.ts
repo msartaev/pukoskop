@@ -1,6 +1,8 @@
 import { copy, type Language } from "./copy.js";
 
 export const link = (lang: Language) => "https://msartaev.github.io/pukoskop/" + lang + ".html";
+export const cardFileName = (lang: Language) =>
+  (lang === "ru" ? "pukoskop" : copy[lang].brand.toLowerCase()) + ".png";
 export const invitation = (lang: Language) => copy[lang].invite + "\n" + link(lang);
 
 // Some share targets drop the URL field when a file is attached. Keep the
