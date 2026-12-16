@@ -67,7 +67,7 @@ test("static assets are included and links work at a project subpath", async () 
   const assets = [...html.matchAll(/(?:src|href)="([^"#]+)"/g), ...css.matchAll(/url\(([^)]+)\)/g)];
   for (const [,file] of assets) {
     assert.match(file,/^\.\//);
-    await access("dist/"+file);
+    await access("dist/"+file.split("?")[0]);
   }
   await access("dist/capture.js");
   await access("dist/.nojekyll");
@@ -90,7 +90,7 @@ test("each type cycles through eight distinct events before repeating", () => {
   for(let i=0; i<7; i++) {
     const stats = analyze(example(48000,i),48000);
     const cycle = Array.from({length:8},() => next(stats));
-    assert.deepEqual(next(stats),cycle[0]);
+    assert.equal(new Set(cycle.map(item=>item[0])).size,8);
     cycle.forEach(([title,line]) => { lines.add(line); titles.add(title); });
   }
   assert.equal(lines.size,56);
@@ -106,7 +106,7 @@ test("a reload preserves scene rotation, storage denial falls back to memory", (
   const first = createScenePicker(storage)(stats);
   assert.notDeepEqual(first,createScenePicker(storage)(stats));
   assert.equal(mem.size,1);
-  assert.match([...mem.values()][0],/^[0-7]$/);
+  assert.equal(JSON.parse([...mem.values()][0]).used.length,2);
   const blocked=()=>{throw new Error("disabled")};
   const next=createScenePicker({getItem:blocked,setItem:blocked});
   assert.notDeepEqual(next(stats),next(stats));
@@ -145,4 +145,74 @@ test("weights and totals are consistent across 10,000 audio fingerprints", () =>
     }
   }
   assert.equal(dishes.size,2048);
+});
+
+test("every quiet scene can come first and subsequent draws are random too", () => {
+  const quiet = analyze(example(48000, 2), 48000);
+  assert.ok(quiet.peakDb < -26);
+  const first = new Set(), second = new Set();
+  for (let i = 0; i < 8; i++) {
+    first.add(createScenePicker(undefined, () => (i + 0.5) / 8)(quiet)[0]);
+  }
+  assert.equal(first.size, 8);
+  for (let i = 0; i < 7; i++) {
+    const values = [0.26, (i + 0.5) / 7];
+    const next = createScenePicker(undefined, () => values.shift());
+    assert.equal(next(quiet)[0], "Старый паркет");
+    second.add(next(quiet)[0]);
+  }
+  assert.equal(second.size, 7);
+  assert.ok(!second.has("Старый паркет"));
+});
+
+test("quiet recordings never repeat within a round or the last four, even across tabs", () => {
+  const quiet = analyze(example(48000, 2), 48000);
+  const mem = new Map();
+  const storage = {getItem: k=>mem.get(k) ?? null, setItem: (k,v)=>mem.set(k,v)};
+  const tabs = [createScenePicker(storage), createScenePicker(storage)];
+  const history = [];
+  for (let i = 0; i < 10000; i++) {
+    const next = i % 3 === 0 ? createScenePicker(storage) : tabs[i%2];
+    const line = next(quiet)[1];
+    assert.ok(!history.slice(-4).includes(line));
+    history.push(line);
+    if ((i+1)%8 === 0) assert.equal(new Set(history.slice(-8)).size,8);
+  }
+  assert.equal(history.filter(s=>s.includes("паркет")).length,1250);
+});
+
+test("corrupted or read-only storage does not freeze the picker", () => {
+  const quiet = analyze(example(48000, 2), 48000);
+  for (const raw of ["{", "null", '{"used":[77],"recent":[]}', '{"used":[0,0],"recent":[]}', '{"used":[],"recent":[]}']) {
+    const storage = {getItem: ()=>raw, setItem: ()=>{throw Error("Read-only")}};
+    const next = createScenePicker(storage, () => 0.26);
+    assert.equal(new Set(Array.from({length:8},()=>next(quiet)[0])).size,8);
+  }
+});
+
+test("the first new scene avoids the last one shown by the old tab", () => {
+  const quiet = analyze(example(48000, 2), 48000);
+  const original = Object.getOwnPropertyDescriptor(globalThis,"sessionStorage");
+  try {
+    Object.defineProperty(globalThis,"sessionStorage",{configurable:true,
+      value:{getItem:key=>key==="pukoskop.scene.quiet"?"3":null}});
+    assert.notEqual(createScenePicker(undefined,()=>0.26)(quiet)[0],"Старый паркет");
+  } finally {
+    if (original) Object.defineProperty(globalThis,"sessionStorage",original);
+    else delete globalThis.sessionStorage;
+  }
+});
+
+test("entry point, nested modules and worklet use a single release revision", async () => {
+  const html = await readFile("dist/index.html","utf8");
+  const tag = html.match(/app\.js(\?v=[0-9a-f]{12})/)[1];
+  for (const path of ["app.js","audio.js","sound.js"]) {
+    const js = await readFile("dist/"+path,"utf8");
+    const imports = [...js.matchAll(/"(\.\/[\w.-]+\.js)([^"]*)"/g)];
+    assert.ok(imports.length > 0);
+    for(const [,file,version] of imports) {
+      assert.equal(version,tag);
+      await access("dist/"+file);
+    }
+  }
 });

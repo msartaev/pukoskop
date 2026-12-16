@@ -88,31 +88,65 @@ function classify({peakDb, bursts, activeSeconds}: Stats): Kind {
   return "hum";
 }
 
-// Start each pool at a random point, then rotate independently. Only the next
-// index is kept in the tab. No samples, fingerprints or reports are stored.
-export function createScenePicker(storage?: Pick<Storage, "getItem" | "setItem">) {
-  const cursors = new Map<Kind, number>();
+type SceneStorage = Pick<Storage, "getItem" | "setItem">;
+type Rotation = { used: number[]; recent: number[] };
+
+function restore(raw: string | null, size: number): Rotation | undefined {
+  if (!raw) return;
+  try {
+    const data = JSON.parse(raw);
+    const valid = (list: unknown, limit: number) => Array.isArray(list)
+      && list.length <= limit && new Set(list).size === list.length
+      && list.every(i => Number.isInteger(i) && i >= 0 && i < size);
+    if (valid(data?.used, size) && valid(data?.recent, Math.floor(size / 2))) {
+      return {used: data.used, recent: data.recent};
+    }
+  } catch { /* Ignore broken or obsolete state. */ }
+  return undefined;
+}
+
+function previousScene(kind: Kind, size: number): number[] {
+  // The old tab-local cursor pointed to the next scene, not the last one shown.
+  try {
+    const cursor = globalThis.sessionStorage?.getItem("pukoskop.scene." + kind);
+    if (cursor && /^[0-9]+$/.test(cursor) && Number(cursor) < size) {
+      return [(Number(cursor) + size - 1) % size];
+    }
+  } catch { /* Private browsing may disable storage. */ }
+  return [];
+}
+
+export function createScenePicker(storage?: SceneStorage, random = Math.random) {
+  const memory = new Map<Kind, Rotation>();
   return (stats: Stats): Scene => {
     const kind = classify(stats);
     const pool = scenes[kind];
-    const key = "pukoskop.scene." + kind;
-    let index = cursors.get(kind);
-    if (index === undefined) {
-      let saved: string | null = null;
-      try { saved = storage?.getItem(key) ?? null; } catch { /* Memory only. */ }
-      const n = Number(saved);
-      index = saved !== null && Number.isInteger(n) && n >= 0 && n < pool.length
-        ? n : Math.floor(Math.random() * (kind === "quiet" ? 3 : pool.length));
-    }
-    const next = (index + 1) % pool.length;
-    cursors.set(kind, next);
-    try { storage?.setItem(key, String(next)); } catch { /* Storage can be disabled. */ }
+    const key = "pukoskop.scenes.v2." + kind;
+    // Read on every draw so sequential visits in different tabs share progress.
+    let saved: Rotation | undefined;
+    try { saved = restore(storage?.getItem(key) ?? null, pool.length); }
+    catch { storage = undefined; }
+    const state = saved ?? memory.get(kind) ?? {used: [], recent: previousScene(kind, pool.length)};
+    if (state.used.length === pool.length) state.used = [];
+
+    // Draw without replacement. Keep the recent half of the previous round
+    // out of reach at the boundary, even when only one type of sound occurs.
+    const unused = pool.map((_, i) => i).filter(i => !state.used.includes(i));
+    const fresh = unused.filter(i => !state.recent.includes(i));
+    const options = fresh.length ? fresh : unused;
+    const index = options[Math.floor(random() * options.length)];
+    state.used.push(index);
+    state.recent = [...state.recent, index].slice(-Math.floor(pool.length / 2));
+    memory.set(kind, state);
+    try { storage?.setItem(key, JSON.stringify(state)); }
+    catch { storage = undefined; }
     return pool[index];
   };
 }
 
-function tabStorage() {
+function browserStorage(): SceneStorage | undefined {
+  try { if (globalThis.localStorage) return globalThis.localStorage; } catch { /* Try tab storage. */ }
   try { return globalThis.sessionStorage; } catch { return undefined; }
 }
 
-export const nextScene = createScenePicker(tabStorage());
+export const nextScene = createScenePicker(browserStorage());
