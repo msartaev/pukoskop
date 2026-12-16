@@ -1,3 +1,4 @@
+import type { Key } from "./copy.js";
 import { example } from "./sound.js";
 
 export const limitSeconds = 7;
@@ -15,7 +16,9 @@ function stop(stream?: MediaStream): void {
   stream?.getTracks().forEach(track => track.stop());
 }
 
-export class InputError extends Error {}
+export class InputError extends Error {
+  constructor(readonly key: Key) { super(key); }
+}
 
 // One session owns all handles, including a late getUserMedia result after cancellation.
 export class Session {
@@ -55,7 +58,7 @@ export class Session {
 
   async record(onReady: () => void, meter: Meter, devices: Pick<MediaDevices, "getUserMedia"> | undefined = navigator.mediaDevices): Promise<Clip> {
     if (!window.isSecureContext || !devices?.getUserMedia) {
-      throw new InputError("Здесь микрофон недоступен. Открой сайт по HTTPS в браузере или выбери файл.");
+      throw new InputError("https");
     }
     const ctx = this.context;
     // Resume during the tap, before the permissions dialog can consume the gesture.
@@ -65,12 +68,12 @@ export class Session {
     });
     if (this.cancelled || document.hidden) {
       stop(stream);
-      throw new InputError("Открой вкладку Пукоскопа и начни запись заново.");
+      throw new InputError("returnToTab");
     }
     this.stream = stream;
     await resume;
     if (this.cancelled) throw new Error("cancelled");
-    if (ctx.state !== "running") throw new InputError("Браузер приостановил аудио. Нажми «Записать пук» ещё раз.");
+    if (ctx.state !== "running") throw new InputError("suspended");
     const rate = ctx.sampleRate;
     const samples = new Float32Array(limitSeconds * rate);
     const source = this.source = ctx.createMediaStreamSource(stream);
@@ -145,7 +148,7 @@ export class Session {
     await new Promise<void>((resolve, reject) => {
       this.finish = resolve;
       node.onended = () => resolve();
-      this.timer = window.setTimeout(() => reject(new InputError("Не удалось воспроизвести демо. Попробуй ещё раз.")), 6000);
+      this.timer = window.setTimeout(() => reject(new InputError("demoTimeout")), 6000);
       node.start();
       update();
     });
@@ -153,8 +156,8 @@ export class Session {
   }
 
   async fromFile(file: File): Promise<Clip> {
-    if (file.size > 10 * 1024 * 1024) throw new InputError("Выбери аудиофайл до 10 МБ и одной минуты.");
-    if (!file.size) throw new InputError("Файл пуст. Выбери другую запись.");
+    if (file.size > 10 * 1024 * 1024) throw new InputError("large");
+    if (!file.size) throw new InputError("empty");
     // Inspect the duration without decoding a long compressed recording into memory.
     const audio = new Audio();
     const url = URL.createObjectURL(file);
@@ -167,7 +170,7 @@ export class Session {
         audio.src = url;
       });
       if (Number.isFinite(audio.duration) && audio.duration > 60.05) {
-        throw new InputError("Запись длиннее минуты. Выбери фрагмент покороче.");
+        throw new InputError("long");
       }
     } finally {
       clearTimeout(this.timer);
@@ -178,7 +181,7 @@ export class Session {
     if (this.cancelled) throw new Error("cancelled");
     const decoder = new OfflineAudioContext(1, 1, 48000);
     const buffer = await decoder.decodeAudioData(await file.arrayBuffer());
-    if (buffer.duration > 60.05) throw new InputError("Запись длиннее минуты. Выбери фрагмент покороче.");
+    if (buffer.duration > 60.05) throw new InputError("long");
     // Use the loudest channel, so a stereo recording with one silent side also works.
     let samples = buffer.getChannelData(0), loudest = -1;
     for (let i = 0; i < buffer.numberOfChannels; i++) {

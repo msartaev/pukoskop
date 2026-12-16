@@ -76,6 +76,7 @@ const scenes = {
   ]
 } as const satisfies Record<string, readonly Scene[]>;
 
+export const sceneList: readonly Scene[] = Object.values(scenes).flat();
 type Kind = keyof typeof scenes;
 
 function classify({peakDb, bursts, activeSeconds}: Stats): Kind {

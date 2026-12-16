@@ -1,4 +1,4 @@
-import { nextScene } from "./events.js";
+import { nextScene, sceneList } from "./events.js";
 import { meals, pantry } from "./pantry.js";
 
 export interface Stats {
@@ -9,7 +9,13 @@ export interface Stats {
   fingerprint: number;
 }
 
+// Keep the choice separate from the display text so switching languages
+// never draws another scene or changes a portion.
+export type Recipe = { tasting: number } | { group: number; food: number; preparation: number };
+const groupsByIndex = pantry.flat();
+
 export interface Meal {
+  recipe: Recipe;
   meal: string;
   dish: string;
   grams: number;
@@ -18,6 +24,7 @@ export interface Meal {
 
 export interface Report {
   stats: Stats;
+  sceneIndex: number;
   headline: string;
   line: string;
   rows: Meal[];
@@ -91,18 +98,24 @@ export function buildReport(stats: Stats, demoIndex?: number): Report {
   const rows = meals.map((meal, index) => {
     const groups = pantry[index];
     const group = groups[pick(groups.length)];
-    const [food, value] = group.foods[pick(group.foods.length)];
-    const preparation = group.preparations[pick(group.preparations.length)];
+    const foodIndex = pick(group.foods.length);
+    const preparationIndex = pick(group.preparations.length);
+    const [food, value] = group.foods[foodIndex];
+    const preparation = group.preparations[preparationIndex];
+    const recipe: Recipe = tasting
+      ? {tasting: tastings.indexOf(tasting) * meals.length + index}
+      : {group: groupsByIndex.indexOf(group), food: foodIndex, preparation: preparationIndex};
     const size = group.min + 5 * pick(1 + Math.floor((group.max - group.min) / 5));
     const [dish, portion, density] = tasting?.[index] ?? [food + " " + preparation, size, value];
     // Reserve room for the remaining courses, even if the catalog grows.
     const grams = Math.min(portion, remaining - 5 * (meals.length - index - 1));
     remaining -= grams;
-    return {meal, dish, grams, kcal: Math.round(density * grams / 100)};
+    return {recipe, meal, dish, grams, kcal: Math.round(density * grams / 100)};
   });
-  const [headline, line] = nextScene(stats);
+  const scene = nextScene(stats);
+  const [headline, line] = scene;
   const total = rows.reduce((sum, row) => sum + row.kcal, 0);
-  return {stats, headline, line, rows, total, totalGrams: dailyLimit - remaining};
+  return {stats, sceneIndex: sceneList.indexOf(scene), headline, line, rows, total, totalGrams: dailyLimit - remaining};
 }
 
 // A tiny synthesizer for the demo. Slow pitch bends, flutter and low-pass noise.

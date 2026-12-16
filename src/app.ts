@@ -2,7 +2,11 @@ import { boostyProfile } from "./config.js";
 import { Session, InputError, type Mode, type Clip, type Meter } from "./audio.js";
 import { waves } from "./display.js";
 import { analyze, buildReport, type Report } from "./sound.js";
-import { makeCard, duration, peak, calories } from "./card.js";
+import { copy, type Key, type Language } from "./copy.js";
+import { initialLanguage, selectLanguage } from "./language.js";
+import { localize } from "./reports.js";
+import { invitation, shareOptions } from "./share.js";
+import { makeCard, duration, peak, calories, gramsText } from "./card.js";
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const record = el<HTMLButtonElement>("record");
@@ -20,8 +24,37 @@ let session: Session | undefined;
 let demoIndex = 0;
 let picture: File | undefined;
 let generation = 0;
-const labels = {demo:"Демо со звуком", record:"Твоя запись", file:"Аудиофайл"};
-const messages = {idle:"Готов к записи", permission:"Жду микрофон", record:"Идёт запись", demo:"Играет демо", file:"Слушаю файл"};
+const language = el<HTMLSelectElement>("language");
+const manual = el<HTMLTextAreaElement>("manualCopy");
+let lang = initialLanguage();
+let t = copy[lang];
+let lastError: Key | undefined;
+let current: {report: Report; mode: Mode} | undefined;
+
+function translate() {
+  t = copy[lang];
+  language.value = lang;
+  document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;
+  document.title = t.brand + " — " + t.headline;
+  document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content = t.lead;
+  document.querySelector<HTMLMetaElement>('meta[property="og:title"]')!.content = t.invite;
+  document.querySelector<HTMLMetaElement>('meta[property="og:description"]')!.content = t.lead;
+  language.setAttribute("aria-label", t.language);
+  el("currentLanguage").textContent = lang === "zh" ? "中文" : lang.toUpperCase();
+  help.setAttribute("aria-label", t.help);
+  about.querySelector("button.close")!.setAttribute("aria-label", t.close);
+  for (const node of document.querySelectorAll<HTMLElement>("[data-i18n]")) {
+    node.textContent = t[node.dataset.i18n as Key];
+  }
+  error(lastError);
+  if (current) render(current.report, current.mode, true);
+}
+
+language.addEventListener("change", () => {
+  lang = language.value as Language;
+  selectLanguage(lang);
+  translate();
+});
 
 function button(button: HTMLButtonElement, icon: string, label: string) {
   button.querySelector("use")!.setAttribute("href", "#" + icon);
@@ -31,15 +64,15 @@ function button(button: HTMLButtonElement, icon: string, label: string) {
 function setState(next: State) {
   state = next;
   document.querySelector<HTMLElement>(".machine")!.dataset.mode = next;
-  el("status").textContent = messages[next];
+  el("status").textContent = t[next];
   el("time").textContent = next === "record" ? "00:00 / 00:07" : "00:00";
   el("progress").style.width = "0%";
-  button(record, next === "record" ? "stop" : "mic", next === "record" ? "Готово" : "Записать пук");
-  button(upload, next === "idle" ? "folder" : "cross", next === "idle" ? "Выбрать файл" : "Отменить");
-  button(demo, next === "demo" ? "stop" : "play", next === "demo" ? "Остановить демо" : "Демо со звуком");
+  button(record, next === "record" ? "stop" : "mic", next === "record" ? t.done : t.recordButton);
+  button(upload, next === "idle" ? "folder" : "cross", next === "idle" ? t.upload : t.cancel);
+  button(demo, next === "demo" ? "stop" : "play", next === "demo" ? t.stopDemo : t.demoButton);
   record.disabled = next !== "idle" && next !== "record";
   demo.disabled = next !== "idle" && next !== "demo";
-  help.disabled = next !== "idle";
+  language.disabled = help.disabled = next !== "idle";
   meterWave(next === "record" || next === "demo" ? 0 : undefined);
 }
 
@@ -51,7 +84,9 @@ const meter: Meter = (elapsed, total, volume) => {
   meterWave(volume);
 };
 
-function error(message: string) {
+function error(key?: Key) {
+  lastError = key;
+  const message = key ? t[key] : "";
   el("error").textContent = message;
   el("error").hidden = !message;
 }
@@ -61,26 +96,26 @@ function resetSession() {
   previous?.dispose();
   setState("idle");
 }
-function explain(e: unknown, mode: Mode) {
-  if (e instanceof InputError) return e.message;
-  if (mode === "file") return "Не удалось прочитать запись. Попробуй WAV, MP3 или M4A до одной минуты.";
-  if (mode === "demo") return "Не удалось включить демо. Открой сайт в Safari или Chrome и попробуй снова.";
+function explain(e: unknown, mode: Mode): Key {
+  if (e instanceof InputError) return e.key;
+  if (mode === "file") return "badFile";
+  if (mode === "demo") return "demoFailed";
   if (e instanceof DOMException) {
     if (e.name === "NotAllowedError" || e.name === "SecurityError") {
-      return "Нет доступа к микрофону. Разреши запись в настройках сайта или выбери аудиофайл.";
+      return "denied";
     }
-    if (e.name === "NotFoundError") return "Микрофон не найден. Можно выбрать файл или включить демо.";
-    if (e.name === "NotReadableError") return "Микрофон занят. Закрой другие приложения с записью звука и попробуй ещё раз.";
+    if (e.name === "NotFoundError") return "missing";
+    if (e.name === "NotReadableError") return "busy";
   }
-  return "Микрофон недоступен. Открой сайт в браузере или выбери файл.";
+  return "unavailable";
 }
 
 async function start(mode: Mode, input?: File) {
   if (state !== "idle") return;
-  error("");
+  error();
   let job: Session | undefined;
   try {
-    if (typeof AudioContext === "undefined") throw new InputError("Этот браузер не поддерживает звук. Попробуй обновить Safari или Chrome.");
+    if (typeof AudioContext === "undefined") throw new InputError("audioUnsupported");
     job = session = new Session();
     let clip: Clip;
     if (mode === "record") {
@@ -95,7 +130,7 @@ async function start(mode: Mode, input?: File) {
     }
     if (session !== job) return;
     const stats = analyze(clip.samples, clip.rate);
-    if (!stats) throw new InputError("Слышу только тишину. Попробуй ещё раз или хлопни в ладоши.");
+    if (!stats) throw new InputError("silent");
     resetSession();
     render(buildReport(stats, mode === "demo" ? demoIndex++ : undefined), mode);
   } catch (e) {
@@ -112,21 +147,20 @@ function clearPicture() {
   download.removeAttribute("href");
   download.hidden = true;
   el("shareStatus").textContent = "";
-}
-function canShare(image: File) {
-  try {
-    return !!navigator.canShare?.({files:[image]});
-  } catch { return false; }
+  manual.hidden = true;
+  manual.value = "";
 }
 
-function render(report: Report, mode: Mode) {
+function render(original: Report, mode: Mode, switching = false) {
+  current = {report: original, mode};
+  const report = localize(original, lang);
   clearPicture();
   const version = generation;
-  const label = labels[mode];
+  const label = t[mode === "record" ? "recordLabel" : mode === "file" ? "fileLabel" : "demoLabel"];
   el("source").textContent = label;
   el("resultTitle").textContent = report.headline;
   el("verdict").textContent = report.line;
-  el("duration").textContent = duration(report.stats.seconds);
+  el("duration").textContent = duration(report.stats.seconds, lang);
   el("peak").textContent = peak(report.stats.peakDb);
   el("bursts").textContent = String(report.stats.bursts);
   el("dishes").replaceChildren(...report.rows.map(({meal, dish, grams, kcal}) => {
@@ -136,47 +170,78 @@ function render(report: Report, mode: Mode) {
     name.textContent = meal;
     const weight = document.createElement("span");
     weight.className = "grams";
-    weight.textContent = grams + " г";
+    weight.textContent = gramsText(grams, lang);
     const item = document.createElement("span");
     item.className = "dish";
     item.textContent = dish;
     const energy = document.createElement("b");
-    energy.textContent = calories(kcal);
+    energy.textContent = calories(kcal, lang);
     row.append(name, item, weight, energy);
     return row;
   }));
-  el("weight").textContent = report.totalGrams.toLocaleString("ru-RU") + " г";
-  el("calories").textContent = calories(report.total);
+  el("weight").textContent = gramsText(report.totalGrams, lang);
+  el("calories").textContent = calories(report.total, lang);
   el("home").hidden = true;
   el("result").hidden = false;
-  el("resultTitle").focus({preventScroll:true});
-  window.scrollTo(0,0);
+  if (!switching) {
+    el("resultTitle").focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
   share.disabled = true;
-  button(share, "shareIcon", "Готовлю PNG…");
-  void makeCard(report, el<HTMLImageElement>("puff"), label).then(blob => {
+  button(share, "shareIcon", t.prepare);
+  void makeCard(report, el<HTMLImageElement>("puff"), label, lang).then(blob => {
     if (version !== generation) return;
     picture = new File([blob],"pukoskop.png",{type: "image/png"});
     download.href = URL.createObjectURL(blob);
-    button(share, "shareIcon", canShare(picture) ? "Поделиться" : "Скачать PNG");
+    const data = shareOptions(lang, picture);
+    download.hidden = !data || !!data.files;
+    button(share, "shareIcon", data ? t.share : t.download);
     share.disabled = false;
   }).catch(() => {
     if (version !== generation) return;
-    button(share,"shareIcon","Печать");
+    button(share,"shareIcon",shareOptions(lang) ? t.share : t.print);
     share.disabled = false;
   });
 }
 
+function showInvite() {
+  el("shareStatus").textContent = t.manual;
+  manual.value = invitation(lang);
+  manual.hidden = false;
+  manual.focus();
+  manual.select();
+}
+
+el("copyInvite").addEventListener("click", async () => {
+  const version = generation;
+  try {
+    await navigator.clipboard.writeText(invitation(lang));
+    if (version !== generation) return;
+    manual.hidden = true;
+    el("shareStatus").textContent = t.copied;
+  } catch {
+    if (version === generation) showInvite();
+  }
+});
+
 share.addEventListener("click", async () => {
-  if (!picture) { window.print(); return; }
-  if (canShare(picture)) {
-    try {
-      await navigator.share({files:[picture], title:"Пукоскоп"});
-    } catch (e) {
-      if (!(e instanceof DOMException && e.name === "AbortError")) download.hidden = false;
-    }
-  } else download.click();
+  const data = shareOptions(lang, picture);
+  if (!data) {
+    if (picture) download.click();
+    else window.print();
+    return;
+  }
+  const version = generation;
+  try {
+    await navigator.share(data);
+  } catch (e) {
+    if (version !== generation || (e instanceof DOMException && e.name === "AbortError")) return;
+    download.hidden = !picture;
+    showInvite();
+  }
 });
 el("restart").addEventListener("click", () => {
+  current = undefined;
   clearPicture();
   el("result").hidden = true;
   el("home").hidden = false;
@@ -205,7 +270,7 @@ window.addEventListener("pagehide", resetSession);
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && (state === "record" || state === "demo")) {
     resetSession();
-    error("Остановили звук, пока вкладка была скрыта. Можно начать заново.");
+    error("hidden");
   }
 });
 
@@ -214,3 +279,5 @@ if (/^https:\/\/boosty\.to\/[a-z\d_.-]+\/?$/i.test(boostyProfile)) {
   support.href = boostyProfile;
   support.hidden = false;
 }
+
+translate();

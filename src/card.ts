@@ -1,13 +1,20 @@
 import type { Report } from "./sound.js";
+import { copy, type Language } from "./copy.js";
+import { link } from "./share.js";
 
 const ink = "#221c2d";
 const paper = "#fffbf1";
-export const duration = (n: number) => n.toFixed(2).replace(".", ",") + " с";
+const unit = (lang: Language, name: "seconds" | "grams" | "kcal") =>
+  (lang === "zh" ? "" : " ") + copy[lang][name];
+export const duration = (n: number, lang: Language = "ru") =>
+  n.toLocaleString(lang, {minimumFractionDigits: 2, maximumFractionDigits: 2}) + unit(lang, "seconds");
 export const peak = (n: number) => String(n).replace("-", "−") + " dBFS";
-export const calories = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + " ккал";
+export const calories = (n: number, lang: Language = "ru") => n.toLocaleString(lang) + unit(lang, "kcal");
+export const gramsText = (n: number, lang: Language = "ru") => n.toLocaleString(lang) + unit(lang, "grams");
 
 // This function receives an aggregate report only. Raw sound never enters the share path.
-export async function makeCard(report: Report, puff: HTMLImageElement, label: string): Promise<Blob> {
+export async function makeCard(report: Report, puff: HTMLImageElement, label: string, lang: Language = "ru"): Promise<Blob> {
+  const t = copy[lang];
   await document.fonts.ready;
   await puff.decode().catch(() => undefined);
   const c = document.createElement("canvas");
@@ -30,32 +37,40 @@ export async function makeCard(report: Report, puff: HTMLImageElement, label: st
   g.fillStyle = "#bba2ff"; g.fillRect(0,0,c.width,c.height);
   box(42, 42, 996, 1266, ink, 46);
   box(42, 32, 996, 1266, paper, 46);
-  text("Пукоскоп", 100, 133, 52, 460);
+  text(t.brand, 100, 133, 52, 460);
   text(label.toUpperCase(), 976, 127, 28, 460, "#645774", "right");
   box(94, 182, 892, 287, ink);
   if (puff.naturalWidth) g.drawImage(puff, 116, 227, 242, 188);
   text(report.headline, 375, 287, 56, 565, paper);
-  text(duration(report.stats.seconds) + "   /   " + peak(report.stats.peakDb),375,358,37,550,"#ccfc88");
-  text("Всплесков — " + report.stats.bursts,375,410,31,550,paper);
-  g.font = "700 36px Manrope, sans-serif";
-  let line = "", y = 542;
-  for (const word of report.line.split(" ")) {
-    if (g.measureText(line + word).width > 860) { text(line.trim(),100,y,36,875); y += 49; line = ""; }
-    line += word + " ";
-  }
-  text(line.trim(),100,y,36,875);
+  text(duration(report.stats.seconds, lang) + "   /   " + peak(report.stats.peakDb),375,358,37,550,"#ccfc88");
+  text(t.bursts + "  " + report.stats.bursts,375,410,31,550,paper);
+  const tokens = lang === "zh" ? Array.from(report.line) : report.line.split(" ");
+  let lines: string[] = [];
+  let size = 38;
+  do {
+    size -= 2;
+    g.font = "700 " + size + "px Manrope, sans-serif";
+    lines = [""];
+    for (const word of tokens) {
+      const i = lines.length - 1;
+      const next = lines[i] + (lines[i] && lang !== "zh" ? " " : "") + word;
+      if (lines[i] && g.measureText(next).width > 860 && !/^[。！？、，」]/.test(word)) lines.push(word);
+      else lines[i] = next;
+    }
+  } while (lines.length > 3 && size > 22);
+  lines.forEach((value,i) => text(value,100,542 + i * 49,size,875));
   report.rows.forEach((row,i) => {
     const base = 696 + i * 87;
-    text(row.meal.toUpperCase() + "  ·  " + row.grams + " г", 100, base, 24, 570, "#685480");
+    text(row.meal.toUpperCase() + "  ·  " + gramsText(row.grams, lang), 100, base, 24, 570, "#685480");
     text(row.dish, 100, base + 39, 31, 695);
-    text(calories(row.kcal), 975, base + 39, 28, 155, ink, "right");
+    text(calories(row.kcal, lang), 975, base + 39, 28, 155, ink, "right");
   });
   box(94, 1032, 892, 123, "#ffde60", 22);
-  text("Итого за день",130,1107,38,346);
-  text(report.totalGrams.toLocaleString("ru-RU") + " г",612,1107,32,158,ink,"right");
-  text(calories(report.total),945,1107,42,310,ink,"right");
-  text("А ты что сегодня ел?",540,1212,30,875,ink,"center");
-  text("msartaev.github.io/pukoskop",540,1260,28,875,"#645774","center");
+  text(t.total,130,1107,38,346);
+  text(gramsText(report.totalGrams, lang),612,1107,32,158,ink,"right");
+  text(calories(report.total, lang),945,1107,42,310,ink,"right");
+  text(t.invite,540,1212,30,875,ink,"center");
+  text(link(lang).slice("https://".length),540,1260,28,875,"#645774","center");
   return new Promise<Blob>((resolve,reject) => c.toBlob(blob => {
     if (blob) resolve(blob);
     else reject(new Error("Cannot encode PNG"));
