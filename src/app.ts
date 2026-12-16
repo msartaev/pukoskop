@@ -191,7 +191,8 @@ function render(original: Report, mode: Mode, switching = false) {
   button(share, "shareIcon", t.prepare);
   void makeCard(report, el<HTMLImageElement>("puff"), label, lang).then(blob => {
     if (version !== generation) return;
-    picture = new File([blob],"pukoskop.png",{type: "image/png"});
+    download.download = lang === "en" ? "fartscope.png" : "pukoskop.png";
+    picture = new File([blob], download.download, {type: "image/png"});
     download.href = URL.createObjectURL(blob);
     const data = shareOptions(lang, picture);
     download.hidden = !data || !!data.files;

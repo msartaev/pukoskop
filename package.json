@@ -2,7 +2,7 @@
   "name": "pukoskop",
   "version": "1.0.0",
   "private": true,
-  "description": "Пукоскоп — анализ звука и меню дня",
+  "description": "Fartscope turns a short sound into a four-course menu and a shareable card. Audio stays on your device.",
   "type": "module",
   "scripts": {
     "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc && node scripts/assets.mjs",

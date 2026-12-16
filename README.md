@@ -1,31 +1,36 @@
-# Пукоскоп
+<img align="right" src="public/puff.svg" width="114" alt="">
 
-[Открыть на GitHub Pages](https://msartaev.github.io/pukoskop/)
+# Fartscope
 
-Запиши звук, выбери аудиофайл или нажми «Демо со звуком». Пукоскоп покажет акустические параметры и меню на день. Готовую карточку можно отправить друзьям.
+**English** · [Русский](README.ru-RU.md) · [Español](README.es-ES.md) · [Bahasa Indonesia](README.id-ID.md) · [简体中文](README.zh-CN.md)
 
-[Русский](https://msartaev.github.io/pukoskop/ru.html) · [English](https://msartaev.github.io/pukoskop/en.html) · [Español](https://msartaev.github.io/pukoskop/es.html) · [Bahasa Indonesia](https://msartaev.github.io/pukoskop/id.html) · [简体中文](https://msartaev.github.io/pukoskop/zh.html)
+**One fart. Four courses.** Record a few seconds and find out what you ate today. Pea soup with music inside? A little caviar from a hungry scorpion? The cat would like to go on record that it wasn’t him.
 
-## Язык и отправка друзьям
+**[Try Fartscope →](https://msartaev.github.io/pukoskop/en.html)**
 
-Главная страница учитывает выбор пользователя, затем языки браузера. Если совпадений нет, открывается английская версия. Ссылка на конкретный язык имеет приоритет и сама по себе не меняет сохранённую настройку. Менять язык можно и на готовом результате. Сценка, набор блюд и числа сохраняются, а карточка создаётся заново.
+## Give it a spin
 
-При отправке браузер получает PNG с подписью «Попробуй Пукоскоп!» и адресом выбранной версии. Если доступны только текст и ссылка, карточку можно скачать отдельно. Подпись зависит от принимающего приложения. Кнопка копирования всегда доступна, а при запрете доступа к буферу обмена текст можно выделить вручную.
+1. Tap **Play demo with sound** to try it without a microphone. Turn up the volume at your own risk.
+2. For your own report, tap **Record a fart**. You have seven seconds. Tap **Done** to finish early, or choose an audio file up to one minute long and 10 MB in size.
+3. See the duration, peak level and burst count next to your menu. Switch languages at any time on the results screen. The scene, dishes and portions stay the same.
 
-## Как это устроено
+**Share** sends a 1080 × 1350 PNG with “Try Fartscope!” and a link to the same language. If a chat app drops the caption, use **Copy invite with link**. You can also save the card when file sharing is unavailable.
 
-- Приложение написано на TypeScript в строгом режиме. Сборка использует только компилятор TypeScript. Зависимостей во время работы нет.
-- Микрофон включается по нажатию на срок до 7 секунд. Запись можно остановить раньше или отменить. При скрытии вкладки запись прекращается.
-- Поддерживаются файлы до 10 МБ и одной минуты в форматах, доступных браузеру. Демо чередует семь типов сигнала. В каждом новом круге меняются высота и фактура звука.
-- Анализатор измеряет длительность, пиковый уровень в dBFS и число всплесков. Он считает среднеквадратичную амплитуду в окнах по 20 мс. Пауза от 120 мс разделяет всплески.
-- Для одинаковых аудиоданных меню и вес совпадают. Первые два демо показывают фирменные наборы. На каждый день приходится четыре порции суммарным весом до 5 кг.
-- В каждой из семи групп звука восемь сцен. При каждом запуске выбирается случайная сцена из ещё не показанных в текущем круге. При переходе между кругами учитываются четыре последние сцены. В localStorage сохраняются номера сцен для каждой группы и выбранный язык. Если постоянное хранилище недоступно, последовательность сохраняется в пределах вкладки или до перезагрузки.
-- Аудио хранится в оперативной памяти только для обработки. Приложение не передаёт записи на сервер, не сохраняет отчёты, не использует аналитику и не требует аккаунта. Поделиться можно изображением PNG размером 1080 × 1350.
-- Все функции бесплатны. Ссылка поддержки скрыта. Для добровольной поддержки можно указать публичный URL профиля Boosty в `src/config.ts` и пересобрать проект.
+## What stays on your device
 
-## Локальный запуск
+Your browser processes the audio in memory. Recording stops when you leave the tab. Fartscope never uploads the recording or saves your reports. It remembers your language choice and recent scene numbers when browser storage is available. The [home page](https://msartaev.github.io/pukoskop/) uses your saved choice, then your browser languages, then English. A shared link opens its own language without changing that preference.
 
-Понадобятся Node.js 20 или новее и npm. Пример запуска из корня репозитория с локальным сервером Python 3.
+The app is free, with no accounts or analytics. The optional Boosty link stays hidden unless you set a public profile in [src/config.ts](src/config.ts) and rebuild.
+
+## Under the hood
+
+- The audio analyzer measures peak level in dBFS and calculates RMS in 20 ms windows. A pause of at least 120 ms separates bursts.
+- Seven sound categories have eight scenes each. Each category plays through a shuffled set and avoids the last four scenes when a new round starts. The demo cycles through seven synthesized sounds with changes in pitch and texture.
+- The pantry holds 32 groups of eight foods and eight preparations, giving 2,048 combinations. The same audio produces the same menu and weights. The first two demos have special menus. Four portions together weigh at most 5 kg.
+
+## Run locally
+
+Use Node.js 20 or later, npm and a local web server. From the repository root, run these commands with Python 3 installed.
 
 ```sh
 npm ci
@@ -33,33 +38,26 @@ npm test
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Открой [приложение](http://127.0.0.1:8080/dist/) или [тест синтетического потока и WAV](http://127.0.0.1:8080/tests/audio.html). Для доступа к микрофону нужен HTTPS либо localhost. Тест использует синтезатор и не запрашивает доступ к устройству.
+Open the [local app](http://127.0.0.1:8080/dist/en.html) or the [browser audio test](http://127.0.0.1:8080/tests/audio.html). The test uses a synthetic stream and a WAV file without requesting microphone access. Live recording requires HTTPS or localhost.
 
-## Разработка и публикация
-
-Ветка `main` содержит исходники. Ветка `gh-pages` содержит готовую статику, которая публикуется из корня. Изменения в `main` сами по себе не обновляют сайт.
-
-| Команда | Действие |
+| Command | Purpose |
 | --- | --- |
-| `npm run typecheck` | Проверить типы без сборки |
-| `npm run build` | Скомпилировать модули и скопировать ресурсы в `dist/` |
-| `npm test` | Собрать проект и запустить тесты Node.js |
-| `npm run deploy` | После локального коммита повторить тесты и отправить сборку в ветку публикации |
+| `npm run typecheck` | Check strict TypeScript types without emitting files |
+| `npm run build` | Compile the app and build the five language pages in `dist/` |
+| `npm test` | Build and run the Node.js tests |
+| `npm run deploy` | Run the tests and publish the build to `gh-pages` |
 
-Для публикации нужен Git с правом записи в репозиторий. Скрипт проверяет адрес origin и чистоту рабочей копии. Он использует временный клон ветки публикации и обычный push без перезаписи истории.
+The source lives on `main`. GitHub Pages serves the root of `gh-pages`. To deploy, commit your changes first. The script checks the remote and working tree, clones the deployment branch into a temporary directory, and pushes without rewriting history. You need write access to the repository.
 
-## Файлы
+## Project guide
 
-- `src/audio.ts` и `src/capture.ts` управляют вводом и освобождением микрофона.
-- `src/sound.ts` содержит измерения, синтезатор демо и логику выбора порций.
-- `src/events.ts` задаёт сценки. В `src/pantry.ts` собраны 32 группы по восемь продуктов и восемь способов подачи. Всего 2 048 сочетаний.
-- `src/app.ts`, `src/display.ts` и `src/card.ts` отвечают за интерфейс, визуализацию и карточку.
-- `src/copy.ts` задаёт подписи и сообщения. В `src/en.ts`, `src/es.ts`, `src/id.ts` и `src/zh.ts` находятся переводы сцен и меню в порядке исходных наборов. При добавлении или перестановке элементов меняйте все каталоги вместе.
-- `src/language.ts`, `src/reports.ts` и `src/share.ts` управляют выбором языка, переводом отчёта и форматом приглашения. Сборка создаёт для каждого языка HTML-страницу с метаданными для предпросмотра ссылки.
-- `public/` содержит разметку, стили, SVG и локальные файлы Manrope. Лицензия шрифта — [SIL OFL 1.1](public/OFL.txt).
+- [audio.ts](src/audio.ts) and [capture.ts](src/capture.ts) handle input. [sound.ts](src/sound.ts) measures audio, generates demo sounds and selects portions.
+- [events.ts](src/events.ts) and [pantry.ts](src/pantry.ts) define scenes and recipes. Keep the entries in [en.ts](src/en.ts), [es.ts](src/es.ts), [id.ts](src/id.ts) and [zh.ts](src/zh.ts) in the same order as the originals.
+- [copy.ts](src/copy.ts), [language.ts](src/language.ts) and [reports.ts](src/reports.ts) handle translations and language selection.
+- [app.ts](src/app.ts), [display.ts](src/display.ts), [card.ts](src/card.ts) and [share.ts](src/share.ts) handle the interface, waveform, PNG and invitation. The app has no runtime dependencies.
 
-## Источник справочных данных
+## Credits
 
-Для части базовых продуктов использованы названия и значения энергии из [USDA FoodData Central, SR Legacy, апрель 2018](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip). В таблице продуктов третье поле содержит идентификатор FDC ID, если у записи есть справочный аналог. Для него использовано поле 1008 из таблицы food_nutrient. Код приложения не запрашивает внешние данные.
+Some food names and energy values come from the U.S. Department of Agriculture, Agricultural Research Service, [FoodData Central, SR Legacy, April 2018](https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip), CC0 1.0, accessed December 16, 2026. Where available, the third field in each food entry is its FDC ID. Energy uses nutrient ID 1008. The catalog is bundled with the app.
 
-U.S. Department of Agriculture, Agricultural Research Service, Beltsville Human Nutrition Research Center. [FoodData Central](https://fdc.nal.usda.gov/). CC0 1.0. Дата обращения 16 декабря 2026 года.
+Manrope is bundled under the [SIL Open Font License 1.1](public/OFL.txt).

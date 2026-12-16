@@ -39,7 +39,13 @@ for (const [lang, words] of Object.entries(copy)) {
       assert.doesNotMatch(html.replace("Русский",""), /\p{Script=Cyrillic}/u);
       assert.doesNotMatch(JSON.stringify(words), /\p{Script=Cyrillic}/u);
     }
-    const card = new File(["test"], "pukoskop.png", {type:"image/png"});
+    if (lang === "en") {
+      assert.equal(words.brand, "Fartscope");
+      assert.ok(html.includes("<title>Fartscope — What did you eat today?</title>"));
+      assert.doesNotMatch(html, /Pukoskop/i);
+      assert.equal(invitation(lang), "Try Fartscope!\nhttps://msartaev.github.io/pukoskop/en.html");
+    }
+    const card = new File(["test"], lang === "en" ? "fartscope.png" : "pukoskop.png", {type:"image/png"});
     const message = words.invite + "\n" + url.href;
     if (lang === "ru") assert.equal(message, "Попробуй Пукоскоп!\nhttps://msartaev.github.io/pukoskop/ru.html");
     assert.equal(invitation(lang), message);
@@ -103,5 +109,24 @@ test("language switches never change results or advance the scene rotation", () 
       assert.deepEqual(localize(report,"ru"), original);
     }
     assert.equal(round.size,8);
+  }
+});
+
+test("every README links to all other translations and opens its own app language", async () => {
+  const files = {
+    en: "README.md", ru: "README.ru-RU.md", es: "README.es-ES.md",
+    id: "README.id-ID.md", zh: "README.zh-CN.md"
+  };
+  assert.deepEqual(Object.keys(files).sort(), Object.keys(copy).sort());
+  for (const [lang, file] of Object.entries(files)) {
+    const doc = await readFile(file, "utf8");
+    assert.ok(doc.includes("# " + copy[lang].brand + "\n"));
+    assert.ok(doc.includes("](" + link(lang) + ")"));
+    for (const other of Object.values(files)) {
+      assert.equal(doc.includes("](" + other + ")"), file !== other);
+    }
+    assert.ok(doc.includes("npm test"));
+    assert.ok(doc.includes("public/OFL.txt"));
+    assert.ok(doc.includes("FoodData Central"));
   }
 });
