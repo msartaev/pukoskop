@@ -1,8 +1,8 @@
-import { boostyProfile } from "./config.js";
-import { Session, InputError } from "./audio.js";
-import { waves } from "./display.js";
-import { analyze, buildReport } from "./sound.js";
-import { makeCard, duration, peak, calories } from "./card.js";
+import { boostyProfile } from "./config.js?v=d31f18ebc737";
+import { Session, InputError } from "./audio.js?v=d31f18ebc737";
+import { waves } from "./display.js?v=d31f18ebc737";
+import { analyze, buildReport } from "./sound.js?v=d31f18ebc737";
+import { makeCard, duration, peak, calories } from "./card.js?v=d31f18ebc737";
 const el = (id) => document.getElementById(id);
 const record = el("record");
 const upload = el("upload");

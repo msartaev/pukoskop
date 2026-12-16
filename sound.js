@@ -1,5 +1,5 @@
-import { nextScene } from "./events.js";
-import { meals, pantry } from "./pantry.js";
+import { nextScene } from "./events.js?v=d31f18ebc737";
+import { meals, pantry } from "./pantry.js?v=d31f18ebc737";
 // The introductory demos feature two tasting menus. All further demos use
 // the same seeded recipe selection as a microphone recording or uploaded file.
 const tastings = [

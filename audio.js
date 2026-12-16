@@ -1,4 +1,4 @@
-import { example } from "./sound.js";
+import { example } from "./sound.js?v=d31f18ebc737";
 export const limitSeconds = 7;
 function envelope(samples) {
     let sum = 0;
@@ -84,7 +84,7 @@ export class Session {
         };
         if (ctx.audioWorklet && typeof AudioWorkletNode !== "undefined") {
             try {
-                await ctx.audioWorklet.addModule(new URL("./capture.js", import.meta.url));
+                await ctx.audioWorklet.addModule(new URL("./capture.js?v=d31f18ebc737", import.meta.url));
                 if (this.cancelled)
                     throw new Error("cancelled");
                 const reader = new AudioWorkletNode(ctx, "pcm-reader", {
