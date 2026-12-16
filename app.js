@@ -1,12 +1,13 @@
-import { boostyProfile } from "./config.js?v=4fc59468c117";
-import { Session, InputError } from "./audio.js?v=4fc59468c117";
-import { waves } from "./display.js?v=4fc59468c117";
-import { analyze, buildReport } from "./sound.js?v=4fc59468c117";
-import { copy } from "./copy.js?v=4fc59468c117";
-import { initialLanguage, selectLanguage } from "./language.js?v=4fc59468c117";
-import { localize } from "./reports.js?v=4fc59468c117";
-import { cardFileName, invitation, shareOptions } from "./share.js?v=4fc59468c117";
-import { makeCard, duration, peak, calories, gramsText } from "./card.js?v=4fc59468c117";
+import { createCounter, totalText } from "./metrics.js?v=123b6c17698c";
+import { boostyProfile } from "./config.js?v=123b6c17698c";
+import { Session, InputError } from "./audio.js?v=123b6c17698c";
+import { waves } from "./display.js?v=123b6c17698c";
+import { analyze, buildReport } from "./sound.js?v=123b6c17698c";
+import { copy } from "./copy.js?v=123b6c17698c";
+import { initialLanguage, selectLanguage } from "./language.js?v=123b6c17698c";
+import { localize } from "./reports.js?v=123b6c17698c";
+import { cardFileName, invitation, shareOptions } from "./share.js?v=123b6c17698c";
+import { makeCard, duration, peak, calories, gramsText } from "./card.js?v=123b6c17698c";
 const el = (id) => document.getElementById(id);
 const record = el("record");
 const upload = el("upload");
@@ -28,7 +29,16 @@ let lang = initialLanguage();
 let t = copy[lang];
 let lastError;
 let current;
+let total;
+function displayTotal(n) {
+    total = n;
+    el("totalText").textContent = totalText(n, lang);
+    el("counter").hidden = false;
+}
+const counter = createCounter(location, displayTotal);
 function translate() {
+    if (total !== undefined)
+        displayTotal(total);
     t = copy[lang];
     language.value = lang;
     document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;
@@ -123,7 +133,7 @@ async function start(mode, input) {
         }
         else if (mode === "demo") {
             setState("demo");
-            clip = await job.demo(demoIndex, meter);
+            clip = await job.demo(demoIndex, meter, () => { void counter.send("demo"); });
         }
         else {
             setState("file");
@@ -136,6 +146,7 @@ async function start(mode, input) {
             throw new InputError("silent");
         resetSession();
         render(buildReport(stats, mode === "demo" ? demoIndex++ : undefined), mode);
+        void counter.send(mode === "demo" ? "sample" : "analysis");
     }
     catch (e) {
         if (job && session !== job)
@@ -242,6 +253,7 @@ share.addEventListener("click", async () => {
     }
     const version = generation;
     try {
+        void counter.send("share");
         await navigator.share(data);
     }
     catch (e) {
@@ -294,3 +306,12 @@ if (/^https:\/\/boosty\.to\/[a-z\d_.-]+\/?$/i.test(boostyProfile)) {
     support.hidden = false;
 }
 translate();
+// A preloaded or background tab becomes a visit only once it is visible.
+function onVisible() {
+    if (document.visibilityState !== "visible")
+        return;
+    document.removeEventListener("visibilitychange", onVisible);
+    void counter.open();
+}
+document.addEventListener("visibilitychange", onVisible);
+onVisible();

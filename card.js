@@ -1,5 +1,5 @@
-import { copy } from "./copy.js?v=4fc59468c117";
-import { link } from "./share.js?v=4fc59468c117";
+import { copy } from "./copy.js?v=123b6c17698c";
+import { link } from "./share.js?v=123b6c17698c";
 const ink = "#221c2d";
 const paper = "#fffbf1";
 const unit = (lang, name) => (lang === "zh" ? "" : " ") + copy[lang][name];

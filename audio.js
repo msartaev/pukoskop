@@ -1,4 +1,4 @@
-import { example } from "./sound.js?v=4fc59468c117";
+import { example } from "./sound.js?v=123b6c17698c";
 export const limitSeconds = 7;
 function envelope(samples) {
     let sum = 0;
@@ -89,7 +89,7 @@ export class Session {
         };
         if (ctx.audioWorklet && typeof AudioWorkletNode !== "undefined") {
             try {
-                await ctx.audioWorklet.addModule(new URL("./capture.js?v=4fc59468c117", import.meta.url));
+                await ctx.audioWorklet.addModule(new URL("./capture.js?v=123b6c17698c", import.meta.url));
                 if (this.cancelled)
                     throw new Error("cancelled");
                 const reader = new AudioWorkletNode(ctx, "pcm-reader", {
@@ -128,7 +128,7 @@ export class Session {
         });
         return { samples: samples.slice(0, cursor), rate };
     }
-    async demo(index, meter) {
+    async demo(index, meter, onStart) {
         const ctx = this.context;
         await ctx.resume();
         if (this.cancelled)
@@ -154,6 +154,7 @@ export class Session {
             node.onended = () => resolve();
             this.timer = window.setTimeout(() => reject(new InputError("demoTimeout")), 6000);
             node.start();
+            onStart?.();
             update();
         });
         return { samples, rate };

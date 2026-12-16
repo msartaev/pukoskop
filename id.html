@@ -10,8 +10,8 @@
   <meta property="og:description" content="Rekam kentutmu dan lihat menu seharianmu">
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
   <link rel="preload" href="./manrope700.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=4fc59468c117">
-  <script type="module" src="./app.js?v=4fc59468c117"></script>
+  <link rel="stylesheet" href="./style.css?v=123b6c17698c">
+  <script type="module" src="./app.js?v=123b6c17698c"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="defs" aria-hidden="true">
@@ -108,6 +108,10 @@
       <a id="download" download hidden data-i18n="save">Unduh kartu</a>
       <a id="support" hidden target="_blank" rel="noopener noreferrer" data-i18n="support">Dukung Kentutologi di Boosty</a>
     </section>
+    <p id="counter" hidden>
+      <img src="./mark.svg" width="25" height="21" alt="">
+      <span id="totalText"></span>
+    </p>
   </main>
   <dialog id="about" aria-labelledby="faq">
     <button class="close" type="button" aria-label="Tutup"><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button>
@@ -115,7 +119,7 @@
     <p data-i18n="faqRecord">Ketuk “Rekam kentut” lalu izinkan akses mikrofon. Waktumu 7 detik. Kalau sudah, ketuk “Selesai”.</p>
     <p data-i18n="faqFile">Kamu juga bisa memilih berkas audio hingga 1 menit dan 10 MB atau memutar demo.</p>
     <p data-i18n="faqReport">Kentutologi mengukur durasi, tingkat suara tertinggi, dan jumlah letupan. Hasilnya disajikan bersama menu dan total harianmu.</p>
-    <p data-i18n="faqPrivacy">Semuanya diproses di browser. Kamu bisa membagikan kartu dan tautan ke Kentutologi. Rekamannya tetap di perangkatmu.</p>
+    <p data-i18n="faqPrivacy">Audio diproses di perangkatmu. Penghitung hanya menerima jenis aktivitas untuk menghitung kunjungan, laporan, demo yang dimulai, dan ketukan Bagikan. Hanya laporan dari mikrofon dan file yang masuk hitungan publik.</p>
     <button type="button" class="key primary close" data-i18n="gotIt">Mengerti</button>
   </dialog>
 </body>

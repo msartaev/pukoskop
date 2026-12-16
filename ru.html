@@ -10,8 +10,8 @@
   <meta property="og:description" content="Запиши пук и получи расшифровку рациона за день">
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
   <link rel="preload" href="./manrope700.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=4fc59468c117">
-  <script type="module" src="./app.js?v=4fc59468c117"></script>
+  <link rel="stylesheet" href="./style.css?v=123b6c17698c">
+  <script type="module" src="./app.js?v=123b6c17698c"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="defs" aria-hidden="true">
@@ -108,6 +108,10 @@
       <a id="download" download hidden data-i18n="save">Скачать карточку</a>
       <a id="support" hidden target="_blank" rel="noopener noreferrer" data-i18n="support">Поддержать проект на Boosty</a>
     </section>
+    <p id="counter" hidden>
+      <img src="./mark.svg" width="25" height="21" alt="">
+      <span id="totalText"></span>
+    </p>
   </main>
   <dialog id="about" aria-labelledby="faq">
     <button class="close" type="button" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button>
@@ -115,7 +119,7 @@
     <p data-i18n="faqRecord">Нажми «Записать пук» и разреши доступ к микрофону. Есть 7 секунд. Если управишься раньше, нажми «Готово».</p>
     <p data-i18n="faqFile">Можно выбрать готовую запись длительностью до минуты и размером до 10 МБ или включить демо.</p>
     <p data-i18n="faqReport">Пукоскоп измерит длительность записи, пиковый уровень сигнала и число всплесков. В отчёте ты увидишь эти показатели, меню и итог за день.</p>
-    <p data-i18n="faqPrivacy">Всё происходит в браузере. Друзьям можно отправить карточку и ссылку на Пукоскоп. Сама запись останется у тебя.</p>
+    <p data-i18n="faqPrivacy">Аудио обрабатывается в браузере и остаётся у тебя. Счётчик получает только тип действия. Он считает визиты, готовые отчёты, запуски демо и нажатия «Поделиться». В общий счёт идут только записи с микрофона и из файлов.</p>
     <button type="button" class="key primary close" data-i18n="gotIt">Понятно</button>
   </dialog>
 </body>

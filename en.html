@@ -10,8 +10,8 @@
   <meta property="og:description" content="Record a fart and get your menu for the day">
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
   <link rel="preload" href="./manrope700.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=4fc59468c117">
-  <script type="module" src="./app.js?v=4fc59468c117"></script>
+  <link rel="stylesheet" href="./style.css?v=123b6c17698c">
+  <script type="module" src="./app.js?v=123b6c17698c"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="defs" aria-hidden="true">
@@ -108,6 +108,10 @@
       <a id="download" download hidden data-i18n="save">Save card</a>
       <a id="support" hidden target="_blank" rel="noopener noreferrer" data-i18n="support">Support Fartscope on Boosty</a>
     </section>
+    <p id="counter" hidden>
+      <img src="./mark.svg" width="25" height="21" alt="">
+      <span id="totalText"></span>
+    </p>
   </main>
   <dialog id="about" aria-labelledby="faq">
     <button class="close" type="button" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button>
@@ -115,7 +119,7 @@
     <p data-i18n="faqRecord">Tap “Record a fart” and allow microphone access. You have 7 seconds. Tap “Done” if you finish early.</p>
     <p data-i18n="faqFile">You can also choose an audio file of up to 1 minute and 10 MB, or play the demo.</p>
     <p data-i18n="faqReport">Fartscope measures the length, peak level and number of bursts in the recording. Your report includes those readings, your menu and the day’s total.</p>
-    <p data-i18n="faqPrivacy">Everything runs in your browser. You can share your card and a link to Fartscope. Your recording stays on your device.</p>
+    <p data-i18n="faqPrivacy">Audio is processed on your device. The counter gets only an event type for visits, reports, demo starts and Share taps. Only microphone and file reports count toward the public total.</p>
     <button type="button" class="key primary close" data-i18n="gotIt">Got it</button>
   </dialog>
 </body>

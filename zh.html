@@ -10,8 +10,8 @@
   <meta property="og:description" content="录个屁，看看你一整天都吃了什么">
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
   <link rel="preload" href="./manrope700.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=4fc59468c117">
-  <script type="module" src="./app.js?v=4fc59468c117"></script>
+  <link rel="stylesheet" href="./style.css?v=123b6c17698c">
+  <script type="module" src="./app.js?v=123b6c17698c"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="defs" aria-hidden="true">
@@ -108,6 +108,10 @@
       <a id="download" download hidden data-i18n="save">保存卡片</a>
       <a id="support" hidden target="_blank" rel="noopener noreferrer" data-i18n="support">在 Boosty 上支持我们</a>
     </section>
+    <p id="counter" hidden>
+      <img src="./mark.svg" width="25" height="21" alt="">
+      <span id="totalText"></span>
+    </p>
   </main>
   <dialog id="about" aria-labelledby="faq">
     <button class="close" type="button" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button>
@@ -115,7 +119,7 @@
     <p data-i18n="faqRecord">点「录个屁」并允许使用麦克风。你有 7 秒钟，提前结束就点「完成」。</p>
     <p data-i18n="faqFile">也可以选择一段不超过 1 分钟、大小不超过 10 MB 的音频，或者试听示例。</p>
     <p data-i18n="faqReport">「一屁了然」会测量录音时长、信号峰值和爆发次数。报告里还有你的菜单和全天总计。</p>
-    <p data-i18n="faqPrivacy">所有处理都在浏览器中完成。你可以分享结果卡片和「一屁了然」的链接，录音只留在你的设备上。</p>
+    <p data-i18n="faqPrivacy">音频只在你的设备上处理。计数器仅接收操作类型，统计访问、报告生成、示例启动和点击分享的次数。公开总数只包括麦克风录音和音频文件生成的报告。</p>
     <button type="button" class="key primary close" data-i18n="gotIt">知道了</button>
   </dialog>
 </body>

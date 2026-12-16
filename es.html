@@ -10,8 +10,8 @@
   <meta property="og:description" content="Graba un pedo y descubre tu menú del día">
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
   <link rel="preload" href="./manrope700.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=4fc59468c117">
-  <script type="module" src="./app.js?v=4fc59468c117"></script>
+  <link rel="stylesheet" href="./style.css?v=123b6c17698c">
+  <script type="module" src="./app.js?v=123b6c17698c"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="defs" aria-hidden="true">
@@ -108,6 +108,10 @@
       <a id="download" download hidden data-i18n="save">Guardar tarjeta</a>
       <a id="support" hidden target="_blank" rel="noopener noreferrer" data-i18n="support">Apoya al Pedómetro en Boosty</a>
     </section>
+    <p id="counter" hidden>
+      <img src="./mark.svg" width="25" height="21" alt="">
+      <span id="totalText"></span>
+    </p>
   </main>
   <dialog id="about" aria-labelledby="faq">
     <button class="close" type="button" aria-label="Cerrar"><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button>
@@ -115,7 +119,7 @@
     <p data-i18n="faqRecord">Pulsa «Grabar un pedo» y permite el acceso al micrófono. Tienes 7 segundos. Si terminas antes, pulsa «Listo».</p>
     <p data-i18n="faqFile">También puedes elegir un audio de hasta 1 minuto y 10 MB o probar la demo.</p>
     <p data-i18n="faqReport">El Pedómetro mide la duración, el pico de la señal y el número de ráfagas. Verás los datos junto al menú y el total del día.</p>
-    <p data-i18n="faqPrivacy">Todo se procesa en tu navegador. Puedes enviar la tarjeta y el enlace al Pedómetro. La grabación se queda en tu dispositivo.</p>
+    <p data-i18n="faqPrivacy">El audio se procesa en tu dispositivo. El contador solo recibe el tipo de acción. Cuenta visitas, informes, inicios de la demo y toques en Compartir. El total público solo incluye informes del micrófono y de archivos.</p>
     <button type="button" class="key primary close" data-i18n="gotIt">Entendido</button>
   </dialog>
 </body>

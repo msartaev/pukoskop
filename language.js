@@ -1,4 +1,4 @@
-import { copy } from "./copy.js?v=4fc59468c117";
+import { copy } from "./copy.js?v=123b6c17698c";
 function supported(tag) {
     const code = tag?.toLowerCase().split(/[-_]/)[0];
     return code && Object.hasOwn(copy, code) ? code : undefined;
