@@ -62,7 +62,7 @@ export async function makeCard(report, puff, label) {
     box(94, 1050, 892, 105, "#ffde60", 22);
     text("Итого за день", 130, 1118, 40, 420);
     text(calories(report.total), 945, 1118, 42, 405, ink, "right");
-    text("Это шутка. Меню и калории выдуманы.", 540, 1212, 30, 875, ink, "center");
+    text("А ты что сегодня ел?", 540, 1212, 30, 875, ink, "center");
     text("msartaev.github.io/pukoskop", 540, 1260, 28, 875, "#645774", "center");
     return new Promise((resolve, reject) => c.toBlob(blob => {
         if (blob)

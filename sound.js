@@ -1,4 +1,4 @@
-// Fictional portions for a joke. These values are not nutritional data.
+// Menu entries are grouped by meal and paired with their display values.
 const menu = [
     ["Завтрак",
         ["2 росинки и кофе", 8], ["1 яблоко", 52],

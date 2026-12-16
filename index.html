@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fffaf0">
   <title>Пукоскоп — что ты сегодня ел?</title>
-  <meta name="description" content="Запиши пук и получи шуточное меню дня. Акустика настоящая, кулинария выдуманная.">
+  <meta name="description" content="Запиши пук и получи расшифровку рациона за день. Результат можно отправить друзьям.">
   <meta property="og:title" content="Пукоскоп — что ты сегодня ел?">
   <meta property="og:description" content="Один пук — и всё меню как на ладони. Проверь в демо со звуком.">
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
@@ -35,7 +35,7 @@
   <main>
     <section id="home" aria-labelledby="headline">
       <h1 id="headline">Что ты сегодня ел?</h1>
-      <p class="lead">Запиши пук и получи шуточную расшифровку рациона</p>
+      <p class="lead">Запиши пук и получи расшифровку рациона за день</p>
       <div class="machine" data-mode="idle">
         <svg class="rays" viewBox="0 0 65 66" aria-hidden="true"><path d="m45 5 13 24M12 23l32 21M5 56l28 3"/></svg>
         <svg class="twinkle" viewBox="0 0 86 94" aria-hidden="true"><use href="#spark" x="4" y="22" width="51" height="68"/><use href="#spark" x="51" y="1" width="30" height="42"/></svg>
@@ -82,7 +82,6 @@
         </dl>
         <div class="menu"><h3>Меню по версии Пукоскопа</h3><div id="dishes"></div>
         <div class="total"><b>Итого за день</b><strong id="calories"></strong></div></div>
-        <p class="fineprint">Звук измерили по-настоящему. Еду и калории придумали.</p>
       </article>
       <div class="controls">
         <button id="restart" class="key" type="button"><svg class="icon" aria-hidden="true"><use href="#again"/></svg>Ещё раз</button>
@@ -97,8 +96,8 @@
     <button class="close" type="button" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button>
     <h2 id="faq">Как это работает?</h2>
     <p>Нажми «Записать пук» и разреши доступ к микрофону. Есть 7 секунд. Если управишься раньше, нажми «Готово».</p>
-    <p>Не в настроении? Подойдёт любой звук, даже хлопок. Можно выбрать аудиофайл до 10 МБ и одной минуты или включить демо.</p>
-    <p>Пукоскоп измерит длительность, пиковый уровень и число всплесков. По их сочетанию он придумает меню дня. Угадать настоящий рацион по звуку невозможно.</p>
+    <p>Можно выбрать готовую запись длительностью до минуты и размером до 10 МБ или включить демо.</p>
+    <p>Пукоскоп измерит длительность записи, пиковый уровень сигнала и число всплесков. В отчёте ты увидишь эти показатели, меню и итог за день.</p>
     <p>Всё происходит в браузере. Аудио никуда не отправляется. Поделиться можно только картинкой с результатом.</p>
     <button type="button" class="key primary close">Понятно</button>
   </dialog>

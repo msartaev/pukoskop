@@ -118,7 +118,6 @@ h3{margin:20px 0 10px;font-size:1.2rem;letter-spacing:-.035em}
 .meal b{white-space:nowrap;font-size:.93rem}
 .total{border-top:2px dashed #c2bac8;padding-top:12px;margin-top:14px;font-size:1.2rem;letter-spacing:-.03em}
 .total strong{background:#ffe47c;padding:2px 6px;border-radius:5px;white-space:nowrap}
-.fineprint{font-size:.885rem;color:#665d71;margin-top:16px;text-align:center;text-wrap:balance}
 #result .key{min-height:57px;font-size:1.1rem}
 #shareStatus{margin-top:18px}
 #download{color:#4b2888;font-weight:700;display:inline-block;padding:10px}
@@ -158,7 +157,7 @@ h3{margin:20px 0 10px;font-size:1.2rem;letter-spacing:-.035em}
   h3{margin:16px 0 10px;font-size:1.09rem}
   .meal{display:grid;grid-template-columns:1fr auto;gap:0 9px;padding:5px 0}
   .meal small{grid-column:span 2;font-size:.75rem;letter-spacing:.04em}
-  .meal b,.fineprint{font-size:.83rem}
+  .meal b{font-size:.83rem}
   .total{font-size:1.02rem;gap:6px;margin-top:11px}
   #result .controls{grid-template-columns:.87fr 1.13fr;gap:9px}
   #result .key{font-size:.99rem;min-height:52px}
