@@ -1,5 +1,6 @@
-import { copy } from "./copy.js?v=cf75c79b8852";
+import { copy } from "./copy.js?v=4fc59468c117";
 export const link = (lang) => "https://msartaev.github.io/pukoskop/" + lang + ".html";
+export const cardFileName = (lang) => (lang === "ru" ? "pukoskop" : copy[lang].brand.toLowerCase()) + ".png";
 export const invitation = (lang) => copy[lang].invite + "\n" + link(lang);
 // Some share targets drop the URL field when a file is attached. Keep the
 // clickable link and invitation together in the caption, without a title.

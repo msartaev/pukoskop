@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fffaf0">
-  <title>Pukoskop — ¿Qué comiste hoy?</title>
+  <title>Pedómetro — ¿Qué comiste hoy?</title>
   <meta name="description" content="Graba un pedo y descubre tu menú del día">
-  <meta property="og:title" content="¡Prueba Pukoskop!">
+  <meta property="og:title" content="¡Prueba el Pedómetro!">
   <meta property="og:description" content="Graba un pedo y descubre tu menú del día">
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
   <link rel="preload" href="./manrope700.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=cf75c79b8852">
-  <script type="module" src="./app.js?v=cf75c79b8852"></script>
+  <link rel="stylesheet" href="./style.css?v=4fc59468c117">
+  <script type="module" src="./app.js?v=4fc59468c117"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="defs" aria-hidden="true">
@@ -26,7 +26,7 @@
     <symbol id="spark" viewBox="0 0 32 40"><path d="M16 2Q17.5 18 30 20Q17.5 22 16 38Q14.5 22 2 20Q14.5 18 16 2Z" /></symbol>
   </svg>
   <header>
-    <div class="brand"><img alt="" src="./mark.svg" width="48" height="40"><span data-i18n="brand">Pukoskop</span></div>
+    <div class="brand"><img alt="" src="./mark.svg" width="48" height="40"><span data-i18n="brand">Pedómetro</span></div>
     <label class="locale">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.3" ry="10"/><path d="M2 12h20"/></svg>
       <span id="currentLanguage" aria-hidden="true">ES</span>
@@ -78,7 +78,7 @@
       </div>
       <p id="error" role="alert" hidden></p>
       <p class="privacy"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg><span data-i18n="privacy">El audio se queda en tu dispositivo</span></p>
-      <noscript data-i18n="noScript">Activa JavaScript para usar Pukoskop.</noscript>
+      <noscript data-i18n="noScript">Activa JavaScript para usar el Pedómetro.</noscript>
     </section>
     <section id="result" aria-labelledby="resultTitle" hidden>
       <article class="ticket">
@@ -92,7 +92,7 @@
           <div><dt data-i18n="peak">Pico</dt><dd id="peak"></dd></div>
           <div><dt data-i18n="bursts">Ráfagas</dt><dd id="bursts"></dd></div>
         </dl>
-        <div class="menu"><h3 data-i18n="menu">Tu menú según Pukoskop</h3><div id="dishes"></div>
+        <div class="menu"><h3 data-i18n="menu">Tu menú según el Pedómetro</h3><div id="dishes"></div>
         <div class="total"><b data-i18n="total">Total del día</b><span id="weight"></span><strong id="calories"></strong></div></div>
       </article>
       <div class="controls">
@@ -106,7 +106,7 @@
       <p id="shareStatus" role="status"></p>
       <textarea id="manualCopy" aria-labelledby="shareStatus" rows="2" readonly hidden></textarea>
       <a id="download" download hidden data-i18n="save">Guardar tarjeta</a>
-      <a id="support" hidden target="_blank" rel="noopener noreferrer" data-i18n="support">Apoya a Pukoskop en Boosty</a>
+      <a id="support" hidden target="_blank" rel="noopener noreferrer" data-i18n="support">Apoya al Pedómetro en Boosty</a>
     </section>
   </main>
   <dialog id="about" aria-labelledby="faq">
@@ -114,8 +114,8 @@
     <h2 id="faq" data-i18n="help">¿Cómo funciona?</h2>
     <p data-i18n="faqRecord">Pulsa «Grabar un pedo» y permite el acceso al micrófono. Tienes 7 segundos. Si terminas antes, pulsa «Listo».</p>
     <p data-i18n="faqFile">También puedes elegir un audio de hasta 1 minuto y 10 MB o probar la demo.</p>
-    <p data-i18n="faqReport">Pukoskop mide la duración, el pico de la señal y el número de ráfagas. Verás los datos junto al menú y el total del día.</p>
-    <p data-i18n="faqPrivacy">Todo se procesa en tu navegador. Puedes enviar la tarjeta y el enlace a Pukoskop. La grabación se queda en tu dispositivo.</p>
+    <p data-i18n="faqReport">El Pedómetro mide la duración, el pico de la señal y el número de ráfagas. Verás los datos junto al menú y el total del día.</p>
+    <p data-i18n="faqPrivacy">Todo se procesa en tu navegador. Puedes enviar la tarjeta y el enlace al Pedómetro. La grabación se queda en tu dispositivo.</p>
     <button type="button" class="key primary close" data-i18n="gotIt">Entendido</button>
   </dialog>
 </body>
