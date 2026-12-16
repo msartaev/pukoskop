@@ -1,26 +1,22 @@
-// Menu entries are grouped by meal and paired with their display values.
-const menu = [
-    ["Завтрак",
-        ["2 росинки и кофе", 8], ["1 яблоко", 52],
-        ["Половинка сырника", 94], ["Одинокий пельмень", 38],
-        ["Крошка от круассана", 3], ["Краешек блина", 26],
-        ["Яичница из одного яйца", 99], ["Чай с намёком на сахар", 4]],
-    ["Обед",
-        ["Бассейн борща", 385000], ["3 этажа лазаньи", 73008],
-        ["Фура хумуса", 450000], ["Полвагона гороха", 820000],
-        ["Семейство шаурмы", 5450], ["Экскаватор оливье", 125000],
-        ["2 гектара фасоли", 371000], ["Пельмени на весь подъезд", 92900]],
-    ["Перекус",
-        ["Километр спагетти", 44000], ["11 вёдер черешни", 66120],
-        ["Сугроб сахарной пудры", 78200], ["Стадо мармеладных мишек", 9900],
-        ["Погонный метр халвы", 8000], ["3 мешка кураги", 55677],
-        ["Вся кукуруза из кинотеатра", 17500], ["22 ряда вишнёвого сада", 220022]],
-    ["Ужин",
-        ["Кефир. Одна капля", 1], ["Лист салата на двоих", 2],
-        ["Огурец без серединки", 9], ["Вода без газа. Поздно", 0],
-        ["Пол-укропинки", 1], ["Один диетический сухарик", 19],
-        ["Петрушка для свежести", 2], ["Чай без торта. Почти", 24]]
+import { nextScene } from "./events.js";
+import { meals, pantry } from "./pantry.js";
+// The introductory demos feature two tasting menus. All further demos use
+// the same seeded recipe selection as a microphone recording or uploaded file.
+const tastings = [
+    [
+        ["1 яблоко", 155, 52],
+        ["Гороховый суп с музыкой внутри", 380, 85],
+        ["Сорбет «22 ряда вишнёвого сада»", 120, 144],
+        ["Вода без газа. Поздно", 250, 0]
+    ],
+    [
+        ["Сырники на молоке единорога", 180, 218],
+        ["Лазанья из слоёв атмосферы", 325, 139],
+        ["Икра голодного скорпиона", 45, 264],
+        ["Роллы с тенью тунца", 240, 156]
+    ]
 ];
+export const dailyLimit = 5000;
 export function analyze(samples, rate) {
     if (!rate || samples.length < 0.1 * rate)
         return null;
@@ -60,47 +56,30 @@ export function analyze(samples, rate) {
         bursts, activeSeconds: active * frame / rate, fingerprint
     };
 }
-export function buildReport(stats) {
-    const { seconds, peakDb, bursts, activeSeconds, fingerprint } = stats;
+export function buildReport(stats, demoIndex) {
+    const { seconds, peakDb, bursts, fingerprint } = stats;
     let seed = (fingerprint ^ Math.round(seconds * 1000) ^ (bursts << 16) ^ peakDb) >>> 0;
     function pick(count) {
         seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
         return Math.floor((seed / 4294967296) * count);
     }
-    const rows = menu.map(([meal, ...options]) => {
-        const [dish, kcal] = options[pick(options.length)];
-        return { meal, dish, kcal };
+    const tasting = demoIndex === undefined ? undefined : tastings[demoIndex];
+    let remaining = dailyLimit;
+    const rows = meals.map((meal, index) => {
+        const groups = pantry[index];
+        const group = groups[pick(groups.length)];
+        const [food, value] = group.foods[pick(group.foods.length)];
+        const preparation = group.preparations[pick(group.preparations.length)];
+        const size = group.min + 5 * pick(1 + Math.floor((group.max - group.min) / 5));
+        const [dish, portion, density] = tasting?.[index] ?? [food + " " + preparation, size, value];
+        // Reserve room for the remaining courses, even if the catalog grows.
+        const grams = Math.min(portion, remaining - 5 * (meals.length - index - 1));
+        remaining -= grams;
+        return { meal, dish, grams, kcal: Math.round(density * grams / 100) };
     });
-    let headline, line;
-    if (peakDb < -26) {
-        headline = "Тихий заговор";
-        line = "Звук едва уловимый. Соседи пока думают, что это скрипнул паркет.";
-    }
-    else if (bursts >= 4) {
-        headline = "Джазовый квартет";
-        line = "Каждое блюдо сыграло соло. Ужин, кажется, вышел на бис.";
-    }
-    else if (bursts >= 2) {
-        headline = "Двойное эхо";
-        line = "Сначала высказался обед. Ужин немного помолчал и возразил.";
-    }
-    else if (activeSeconds < 0.36) {
-        headline = "Коротко и по делу";
-        line = "Даже микрофон не успел моргнуть. Зато повар всё понял.";
-    }
-    else if (activeSeconds >= 1.65) {
-        headline = "Затяжное соло";
-        line = "На одном дыхании. В середине записи дирижёр успел уйти на обед.";
-    }
-    else if (peakDb >= -5) {
-        headline = "Громкая премьера";
-        line = "Соседи сверху постучали в пол. Будем считать это аплодисментами.";
-    }
-    else {
-        headline = "Бархатный баритон";
-        line = "Мягкое вступление, уверенная середина. Послевкусие оценят в соседней комнате.";
-    }
-    return { stats, headline, line, rows, total: rows.reduce((n, r) => n + r.kcal, 0) };
+    const [headline, line] = nextScene(stats);
+    const total = rows.reduce((sum, row) => sum + row.kcal, 0);
+    return { stats, headline, line, rows, total, totalGrams: dailyLimit - remaining };
 }
 // A tiny synthesizer for the demo. Slow pitch bends, flutter and low-pass noise.
 export function example(rate, variant = 0) {
@@ -108,11 +87,17 @@ export function example(rate, variant = 0) {
         [[0.16, 0.96, 93, 48, 0.95], [1.50, 0.25, 138, 91, 0.72]],
         [[0.14, 0.19, 122, 80, 0.83], [0.48, 0.24, 93, 69, 0.98],
             [0.89, 0.17, 100, 67, 0.92], [1.26, 0.53, 74, 46, 1]],
-        [[0.14, 2.15, 85, 38, 0.97]]
-    ][variant % 3];
+        [[0.14, 0.57, 178, 126, 0.058]],
+        [[0.14, 2.15, 85, 38, 0.97]],
+        [[0.17, 0.24, 136, 84, 0.86]],
+        [[0.14, 0.91, 87, 43, 1.02]],
+        [[0.12, 1.21, 107, 69, 0.49]]
+    ][variant % 7];
     const end = parts[parts.length - 1];
     const output = new Float32Array(Math.ceil((end[0] + end[1] + 0.2) * rate));
-    let seed = 98;
+    const round = Math.floor(variant / 7);
+    let seed = 98 + 983 * round;
+    const pitch = round === 0 ? 1 : 0.81 + ((round * 17) % 39) / 100;
     const random = () => {
         seed = Math.imul(48271, seed) >>> 0;
         return seed / 2147483648 - 1;
@@ -126,7 +111,7 @@ export function example(rate, variant = 0) {
             air += 0.105 * (random() - air);
             const freq = high + (low - high) * Math.pow(p, 0.45) +
                 4 * Math.sin(31 * t) + 2.8 * Math.sin(91 * t) + jitter * 83;
-            phase += Math.PI * 2 * freq / rate;
+            phase += Math.PI * 2 * freq * pitch / rate;
             const buzz = Math.tanh(2.5 * (Math.sin(phase) + 0.56 * Math.sin(phase * 2 + 0.2) +
                 0.31 * Math.sin(phase * 3 + 0.6)));
             const flutter = 0.76 + 0.14 * Math.sin(111 * t) + 0.1 * Math.sin(173 * t);

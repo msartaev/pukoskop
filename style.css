@@ -115,7 +115,9 @@ h3{margin:20px 0 10px;font-size:1.2rem;letter-spacing:-.035em}
 .meal{line-height:1.4;padding:6px 0}
 .meal small{font-size:.875rem;text-transform:uppercase;color:#685480;min-width:78px;font-weight:700}
 .meal .dish{flex:1;overflow-wrap:anywhere}
-.meal b{white-space:nowrap;font-size:.93rem}
+.meal b{white-space:nowrap;font-size:.93rem;min-width:78px;text-align:right}
+.grams,#weight{font-size:.92rem;color:#615671;white-space:nowrap;font-weight:700}
+#weight{margin-left:auto}
 .total{border-top:2px dashed #c2bac8;padding-top:12px;margin-top:14px;font-size:1.2rem;letter-spacing:-.03em}
 .total strong{background:#ffe47c;padding:2px 6px;border-radius:5px;white-space:nowrap}
 #result .key{min-height:57px;font-size:1.1rem}
@@ -156,8 +158,11 @@ h3{margin:20px 0 10px;font-size:1.2rem;letter-spacing:-.035em}
   dt{font-size:.79rem}dd{font-size:.94rem}
   h3{margin:16px 0 10px;font-size:1.09rem}
   .meal{display:grid;grid-template-columns:1fr auto;gap:0 9px;padding:5px 0}
-  .meal small{grid-column:span 2;font-size:.75rem;letter-spacing:.04em}
-  .meal b{font-size:.83rem}
+  .meal small{grid-area:1/1;font-size:.75rem;letter-spacing:.04em}
+  .grams{grid-area:1/2;font-size:.8rem;text-align:right}
+  .meal .dish{grid-area:2/1}
+  #weight{font-size:.83rem}
+  .meal b{font-size:.83rem;min-width:0;grid-area:2/2}
   .total{font-size:1.02rem;gap:6px;margin-top:11px}
   #result .controls{grid-template-columns:.87fr 1.13fr;gap:9px}
   #result .key{font-size:.99rem;min-height:52px}
@@ -179,7 +184,7 @@ h3{margin:20px 0 10px;font-size:1.2rem;letter-spacing:-.035em}
   .grille{width:22px}
   .privacy{font-size:.8rem}
   #result .key{font-size:.86rem}
-  .meal{font-size:.93rem}
+  .meal{font-size:.93rem}.total{font-size:.93rem}#weight{font-size:.78rem}
 }
 @media(max-height:700px){#home{padding-top:12px}.machine{margin-top:22px}}
 @media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important}}

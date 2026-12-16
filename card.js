@@ -52,16 +52,16 @@ export async function makeCard(report, puff, label) {
         line += word + " ";
     }
     text(line.trim(), 100, y, 36, 875);
-    text("МЕНЮ ПО ВЕРСИИ ПУКОСКОПА     /     ККАЛ", 100, 714, 29, 880, "#685480");
     report.rows.forEach((row, i) => {
-        const base = 786 + i * 68;
-        text(row.meal, 100, base, 30, 152, "#6a6073");
-        text(row.dish, 273, base, 34, 533);
-        text(calories(row.kcal).replace(" ккал", ""), 975, base, 34, 137, ink, "right");
+        const base = 696 + i * 87;
+        text(row.meal.toUpperCase() + "  ·  " + row.grams + " г", 100, base, 24, 570, "#685480");
+        text(row.dish, 100, base + 39, 31, 695);
+        text(calories(row.kcal), 975, base + 39, 28, 155, ink, "right");
     });
-    box(94, 1050, 892, 105, "#ffde60", 22);
-    text("Итого за день", 130, 1118, 40, 420);
-    text(calories(report.total), 945, 1118, 42, 405, ink, "right");
+    box(94, 1032, 892, 123, "#ffde60", 22);
+    text("Итого за день", 130, 1107, 38, 346);
+    text(report.totalGrams.toLocaleString("ru-RU") + " г", 612, 1107, 32, 158, ink, "right");
+    text(calories(report.total), 945, 1107, 42, 310, ink, "right");
     text("А ты что сегодня ел?", 540, 1212, 30, 875, ink, "center");
     text("msartaev.github.io/pukoskop", 540, 1260, 28, 875, "#645774", "center");
     return new Promise((resolve, reject) => c.toBlob(blob => {
