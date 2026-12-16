@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><title>Проверка аудиотракта Пукоскопа</title>
+<button>Проверить синтетический поток и WAV</button><pre></pre>
+<script type="module">
+import { Session, InputError } from "../dist/audio.js";
+import { analyze, example } from "../dist/sound.js";
+import { makeCard } from "../dist/card.js";
+import { buildReport } from "../dist/sound.js";
+const output = document.querySelector("pre");
+function check(value,label) {
+  output.textContent += (value ? "PASS " : "FAIL ") + label + "\n";
+  if(!value) throw new Error(label);
+}
+function wav() {
+  const x = example(48000,1);
+  const bytes = new ArrayBuffer(44+x.length*2);
+  const v = new DataView(bytes);
+  const label = (n,s) => [...s].forEach((c,i) => v.setUint8(n+i,c.charCodeAt(0)));
+  label(0,"RIFF"); v.setUint32(4,bytes.byteLength-8,true);label(8,"WAVEfmt ");
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,48000,true);v.setUint32(28,96000,true);v.setUint16(32,2,true);
+  v.setUint16(34,16,true);label(36,"data");v.setUint32(40,2*x.length,true);
+  x.forEach((s,i)=>v.setInt16(44+2*i,s*32767,true));
+  return new File([bytes],"demo.wav",{type:"audio/wav"});
+}
+async function run() {
+  output.textContent="";
+  const session=new Session();
+  const streamTarget=session.context.createMediaStreamDestination();
+  const tone=session.context.createOscillator();
+  const gain=session.context.createGain();
+  gain.gain.value=0.25;
+  tone.connect(gain).connect(streamTarget);
+  tone.start();
+  try {
+    const clip=await session.record(()=>setTimeout(()=>session.done(),900),()=>{},
+      {getUserMedia:async()=>streamTarget.stream});
+    const stats=analyze(clip.samples,clip.rate);
+    check(stats && stats.seconds>0.45 && stats.seconds<2 && stats.bursts===1,"захват сигнала и досрочная остановка");
+  } finally {session.dispose()}
+  check(streamTarget.stream.getTracks().every(t=>t.readyState==="ended"),"освобождение аудиопотока");
+  const fileSession=new Session();
+  try {
+    const clip=await fileSession.fromFile(wav());
+    const stats=analyze(clip.samples,clip.rate);
+    check(stats.bursts===4,"декодирование WAV и четыре импульса");
+    const puff=new Image();puff.src="../dist/puff.svg";
+    const blob=await makeCard(buildReport(stats),puff,"Аудиофайл");
+    const image=await createImageBitmap(blob);
+    check(image.width===1080 && image.height===1350 && blob.type==="image/png","создание карточки 1080 × 1350");
+    await fileSession.fromFile(new File([],"empty.wav")).then(()=>check(false,"пустой файл"),e=>check(e instanceof InputError,"отклонение пустого файла"));
+  } finally {fileSession.dispose()}
+  const late=new Session();
+  const target=late.context.createMediaStreamDestination();
+  const job=late.record(()=>{},()=>{},{getUserMedia:async()=>target.stream});
+  late.dispose();
+  await job.catch(()=>{});
+  check(target.stream.getTracks().every(t=>t.readyState==="ended"),"отмена до ответа на запрос микрофона");
+}
+document.querySelector("button").onclick=()=>run().catch(e=>{output.textContent+="Ошибка "+e.message});
+</script></html>

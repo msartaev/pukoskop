@@ -1,0 +1,19 @@
+{
+  "name": "pukoskop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Шуточный анализатор звука и генератор меню дня",
+  "type": "module",
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc && node -e \"require('node:fs').cpSync('public','dist',{ recursive: true })\"",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "deploy": "npm test && node scripts/deploy.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
