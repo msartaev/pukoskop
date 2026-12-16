@@ -1,8 +1,8 @@
-import { copy } from "./copy.js?v=b5cf64c81d94";
-import { en } from "./en.js?v=b5cf64c81d94";
-import { es } from "./es.js?v=b5cf64c81d94";
-import { id } from "./id.js?v=b5cf64c81d94";
-import { zh } from "./zh.js?v=b5cf64c81d94";
+import { copy } from "./copy.js?v=cf75c79b8852";
+import { en } from "./en.js?v=cf75c79b8852";
+import { es } from "./es.js?v=cf75c79b8852";
+import { id } from "./id.js?v=cf75c79b8852";
+import { zh } from "./zh.js?v=cf75c79b8852";
 export const catalogs = { en, es, id, zh };
 export function dishName(recipe, lang) {
     const catalog = catalogs[lang];

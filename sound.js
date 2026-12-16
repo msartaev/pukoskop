@@ -1,5 +1,5 @@
-import { nextScene, sceneList } from "./events.js?v=b5cf64c81d94";
-import { meals, pantry } from "./pantry.js?v=b5cf64c81d94";
+import { nextScene, sceneList } from "./events.js?v=cf75c79b8852";
+import { meals, pantry } from "./pantry.js?v=cf75c79b8852";
 const groupsByIndex = pantry.flat();
 // The introductory demos feature two tasting menus. All further demos use
 // the same seeded recipe selection as a microphone recording or uploaded file.

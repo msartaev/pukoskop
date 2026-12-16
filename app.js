@@ -1,12 +1,12 @@
-import { boostyProfile } from "./config.js?v=b5cf64c81d94";
-import { Session, InputError } from "./audio.js?v=b5cf64c81d94";
-import { waves } from "./display.js?v=b5cf64c81d94";
-import { analyze, buildReport } from "./sound.js?v=b5cf64c81d94";
-import { copy } from "./copy.js?v=b5cf64c81d94";
-import { initialLanguage, selectLanguage } from "./language.js?v=b5cf64c81d94";
-import { localize } from "./reports.js?v=b5cf64c81d94";
-import { invitation, shareOptions } from "./share.js?v=b5cf64c81d94";
-import { makeCard, duration, peak, calories, gramsText } from "./card.js?v=b5cf64c81d94";
+import { boostyProfile } from "./config.js?v=cf75c79b8852";
+import { Session, InputError } from "./audio.js?v=cf75c79b8852";
+import { waves } from "./display.js?v=cf75c79b8852";
+import { analyze, buildReport } from "./sound.js?v=cf75c79b8852";
+import { copy } from "./copy.js?v=cf75c79b8852";
+import { initialLanguage, selectLanguage } from "./language.js?v=cf75c79b8852";
+import { localize } from "./reports.js?v=cf75c79b8852";
+import { invitation, shareOptions } from "./share.js?v=cf75c79b8852";
+import { makeCard, duration, peak, calories, gramsText } from "./card.js?v=cf75c79b8852";
 const el = (id) => document.getElementById(id);
 const record = el("record");
 const upload = el("upload");
@@ -196,7 +196,8 @@ function render(original, mode, switching = false) {
     void makeCard(report, el("puff"), label, lang).then(blob => {
         if (version !== generation)
             return;
-        picture = new File([blob], "pukoskop.png", { type: "image/png" });
+        download.download = lang === "en" ? "fartscope.png" : "pukoskop.png";
+        picture = new File([blob], download.download, { type: "image/png" });
         download.href = URL.createObjectURL(blob);
         const data = shareOptions(lang, picture);
         download.hidden = !data || !!data.files;

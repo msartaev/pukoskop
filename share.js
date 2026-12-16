@@ -1,4 +1,4 @@
-import { copy } from "./copy.js?v=b5cf64c81d94";
+import { copy } from "./copy.js?v=cf75c79b8852";
 export const link = (lang) => "https://msartaev.github.io/pukoskop/" + lang + ".html";
 export const invitation = (lang) => copy[lang].invite + "\n" + link(lang);
 // Some share targets drop the URL field when a file is attached. Keep the
