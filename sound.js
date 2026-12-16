@@ -1,5 +1,6 @@
-import { nextScene } from "./events.js?v=d31f18ebc737";
-import { meals, pantry } from "./pantry.js?v=d31f18ebc737";
+import { nextScene, sceneList } from "./events.js?v=b5cf64c81d94";
+import { meals, pantry } from "./pantry.js?v=b5cf64c81d94";
+const groupsByIndex = pantry.flat();
 // The introductory demos feature two tasting menus. All further demos use
 // the same seeded recipe selection as a microphone recording or uploaded file.
 const tastings = [
@@ -68,18 +69,24 @@ export function buildReport(stats, demoIndex) {
     const rows = meals.map((meal, index) => {
         const groups = pantry[index];
         const group = groups[pick(groups.length)];
-        const [food, value] = group.foods[pick(group.foods.length)];
-        const preparation = group.preparations[pick(group.preparations.length)];
+        const foodIndex = pick(group.foods.length);
+        const preparationIndex = pick(group.preparations.length);
+        const [food, value] = group.foods[foodIndex];
+        const preparation = group.preparations[preparationIndex];
+        const recipe = tasting
+            ? { tasting: tastings.indexOf(tasting) * meals.length + index }
+            : { group: groupsByIndex.indexOf(group), food: foodIndex, preparation: preparationIndex };
         const size = group.min + 5 * pick(1 + Math.floor((group.max - group.min) / 5));
         const [dish, portion, density] = tasting?.[index] ?? [food + " " + preparation, size, value];
         // Reserve room for the remaining courses, even if the catalog grows.
         const grams = Math.min(portion, remaining - 5 * (meals.length - index - 1));
         remaining -= grams;
-        return { meal, dish, grams, kcal: Math.round(density * grams / 100) };
+        return { recipe, meal, dish, grams, kcal: Math.round(density * grams / 100) };
     });
-    const [headline, line] = nextScene(stats);
+    const scene = nextScene(stats);
+    const [headline, line] = scene;
     const total = rows.reduce((sum, row) => sum + row.kcal, 0);
-    return { stats, headline, line, rows, total, totalGrams: dailyLimit - remaining };
+    return { stats, sceneIndex: sceneList.indexOf(scene), headline, line, rows, total, totalGrams: dailyLimit - remaining };
 }
 // A tiny synthesizer for the demo. Slow pitch bends, flutter and low-pass noise.
 export function example(rate, variant = 0) {

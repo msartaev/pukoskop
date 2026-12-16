@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-Hans" data-language="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fffaf0">
+  <title>噗噗镜 — 今天吃了啥？</title>
+  <meta name="description" content="录个屁，看看你一整天都吃了什么">
+  <meta property="og:title" content="快来试试噗噗镜！">
+  <meta property="og:description" content="录个屁，看看你一整天都吃了什么">
+  <link rel="icon" type="image/svg+xml" href="./mark.svg">
+  <link rel="preload" href="./manrope700.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="./style.css?v=b5cf64c81d94">
+  <script type="module" src="./app.js?v=b5cf64c81d94"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="defs" aria-hidden="true">
+    <symbol id="mic" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M4.6 10v1a7.4 7.4 0 0 0 14.8 0v-1M12 19v3m-4 0h8"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M3 19V5.8a2 2 0 0 1 2-2h4l2.5 2.8H19a2 2 0 0 1 2 2V11M3 19l2.1-7.1a1.5 1.5 0 0 1 1.5-1.1h14.2a1.3 1.3 0 0 1 1.3 1.7L20.2 19a1.8 1.8 0 0 1-1.8 1.2H4.4A1.3 1.3 0 0 1 3 19Z"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" fill="currentColor"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6.2 4-6.2 4Z" fill="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7.5 10V7a4.5 4.5 0 1 1 9 0v3M12 15v2"/></symbol>
+    <symbol id="again" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.4 7M3 5v6h6"/></symbol>
+    <symbol id="shareIcon" viewBox="0 0 24 24"><path d="M12 15V2m-5 5 5-5 5 5M6 10H4a1 1 0 0 0-1 1v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-9a1 1 0 0 0-1-1h-2"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="spark" viewBox="0 0 32 40"><path d="M16 2Q17.5 18 30 20Q17.5 22 16 38Q14.5 22 2 20Q14.5 18 16 2Z" /></symbol>
+  </svg>
+  <header>
+    <div class="brand"><img alt="" src="./mark.svg" width="48" height="40"><span data-i18n="brand">噗噗镜</span></div>
+    <label class="locale">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.3" ry="10"/><path d="M2 12h20"/></svg>
+      <span id="currentLanguage" aria-hidden="true">中文</span>
+      <svg class="icon chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+      <select id="language" aria-label="选择语言">
+        <option value="ru" lang="ru">Русский</option>
+        <option value="en" lang="en">English</option>
+        <option value="es" lang="es">Español</option>
+        <option value="id" lang="id">Bahasa Indonesia</option>
+        <option selected value="zh" lang="zh-Hans">简体中文</option>
+      </select>
+    </label>
+    <button id="help" type="button" aria-haspopup="dialog">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4.3 2.7Q12 12.3 12 14m0 3h.01"/></svg>
+      <span data-i18n="help">怎么玩？</span>
+    </button>
+  </header>
+  <main>
+    <section id="home" aria-labelledby="headline">
+      <h1 id="headline" data-i18n="headline">今天吃了啥？</h1>
+      <p class="lead" data-i18n="lead">录个屁，看看你一整天都吃了什么</p>
+      <div class="machine" data-mode="idle">
+        <svg class="rays" viewBox="0 0 65 66" aria-hidden="true"><path d="m45 5 13 24M12 23l32 21M5 56l28 3"/></svg>
+        <svg class="twinkle" viewBox="0 0 86 94" aria-hidden="true"><use href="#spark" x="4" y="22" width="51" height="68"/><use href="#spark" x="51" y="1" width="30" height="42"/></svg>
+        <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
+        <div class="display">
+          <div class="readout"><span class="state" id="status" role="status" data-i18n="idle">准备就绪</span><span id="time">00:00</span></div>
+          <div class="scene" aria-hidden="true">
+            <canvas id="wave"></canvas>
+            <div class="mascot">
+              <img src="./puff.svg" alt="" id="puff" width="280" height="218">
+              <svg class="star one"><use href="#spark"/></svg><svg class="star two"><use href="#spark"/></svg>
+              <svg class="star three"><use href="#spark"/></svg>
+              <svg class="note" viewBox="0 0 42 46"><path fill="currentColor" d="M9 31V10L36 3V31C36 39 22 41 22 33C22 29 27 26 31 27V14L14 18V35C14 43 0 45 0 37Q0 31 9 31Z"/></svg>
+            </div>
+          </div>
+          <div class="meter" aria-hidden="true"><span id="progress"></span></div>
+        </div>
+        <div class="controls">
+          <button type="button" class="key primary" id="record"><svg class="icon" aria-hidden="true"><use href="#mic"/></svg><span data-i18n="recordButton">录个屁</span></button>
+          <button type="button" class="key" id="upload"><svg class="icon" aria-hidden="true"><use href="#folder"/></svg><span data-i18n="upload">选择文件</span></button>
+          <input type="file" id="file" hidden accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.opus,.webm,.flac,.mp4">
+        </div>
+        <div class="console-row">
+          <i class="grille"></i>
+          <button id="demo" type="button"><svg class="icon" aria-hidden="true"><use href="#play"/></svg><span data-i18n="demoButton">试听示例</span></button>
+          <i class="grille"></i>
+        </div>
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <p class="privacy"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg><span data-i18n="privacy">音频只保留在你的设备上</span></p>
+      <noscript data-i18n="noScript">请启用 JavaScript 来使用噗噗镜。</noscript>
+    </section>
+    <section id="result" aria-labelledby="resultTitle" hidden>
+      <article class="ticket">
+        <div class="top">
+          <img src="./puff.svg" width="112" height="90" alt="">
+          <div><p id="source"></p><h2 id="resultTitle" tabindex="-1"></h2></div>
+        </div>
+        <p id="verdict"></p>
+        <dl id="facts">
+          <div><dt data-i18n="length">时长</dt><dd id="duration"></dd></div>
+          <div><dt data-i18n="peak">峰值</dt><dd id="peak"></dd></div>
+          <div><dt data-i18n="bursts">爆发次数</dt><dd id="bursts"></dd></div>
+        </dl>
+        <div class="menu"><h3 data-i18n="menu">噗噗镜的今日菜单</h3><div id="dishes"></div>
+        <div class="total"><b data-i18n="total">全天总计</b><span id="weight"></span><strong id="calories"></strong></div></div>
+      </article>
+      <div class="controls">
+        <button id="restart" class="key" type="button"><svg class="icon" aria-hidden="true"><use href="#again"/></svg><span data-i18n="restart">再来一次</span></button>
+        <button id="share" type="button" class="key primary"><svg class="icon" aria-hidden="true"><use href="#shareIcon"/></svg><span data-i18n="share">分享</span></button>
+      </div>
+      <button id="copyInvite" type="button">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg>
+        <span data-i18n="copy">复制邀请语和链接</span>
+      </button>
+      <p id="shareStatus" role="status"></p>
+      <textarea id="manualCopy" aria-labelledby="shareStatus" rows="2" readonly hidden></textarea>
+      <a id="download" download="pukoskop.png" hidden data-i18n="save">保存卡片</a>
+      <a id="support" hidden target="_blank" rel="noopener noreferrer" data-i18n="support">在 Boosty 上支持我们</a>
+    </section>
+  </main>
+  <dialog id="about" aria-labelledby="faq">
+    <button class="close" type="button" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button>
+    <h2 id="faq" data-i18n="help">怎么玩？</h2>
+    <p data-i18n="faqRecord">点「录个屁」并允许使用麦克风。你有 7 秒钟，提前结束就点「完成」。</p>
+    <p data-i18n="faqFile">也可以选择一段不超过 1 分钟、大小不超过 10 MB 的音频，或者试听示例。</p>
+    <p data-i18n="faqReport">噗噗镜会测量录音时长、信号峰值和爆发次数。报告里还有你的菜单和全天总计。</p>
+    <p data-i18n="faqPrivacy">所有处理都在浏览器中完成。你可以分享结果卡片和噗噗镜链接，录音只留在你的设备上。</p>
+    <button type="button" class="key primary close" data-i18n="gotIt">知道了</button>
+  </dialog>
+</body>
+</html>

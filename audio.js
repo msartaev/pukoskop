@@ -1,4 +1,4 @@
-import { example } from "./sound.js?v=d31f18ebc737";
+import { example } from "./sound.js?v=b5cf64c81d94";
 export const limitSeconds = 7;
 function envelope(samples) {
     let sum = 0;
@@ -10,6 +10,11 @@ function stop(stream) {
     stream?.getTracks().forEach(track => track.stop());
 }
 export class InputError extends Error {
+    key;
+    constructor(key) {
+        super(key);
+        this.key = key;
+    }
 }
 // One session owns all handles, including a late getUserMedia result after cancellation.
 export class Session {
@@ -50,7 +55,7 @@ export class Session {
     }
     async record(onReady, meter, devices = navigator.mediaDevices) {
         if (!window.isSecureContext || !devices?.getUserMedia) {
-            throw new InputError("Здесь микрофон недоступен. Открой сайт по HTTPS в браузере или выбери файл.");
+            throw new InputError("https");
         }
         const ctx = this.context;
         // Resume during the tap, before the permissions dialog can consume the gesture.
@@ -60,14 +65,14 @@ export class Session {
         });
         if (this.cancelled || document.hidden) {
             stop(stream);
-            throw new InputError("Открой вкладку Пукоскопа и начни запись заново.");
+            throw new InputError("returnToTab");
         }
         this.stream = stream;
         await resume;
         if (this.cancelled)
             throw new Error("cancelled");
         if (ctx.state !== "running")
-            throw new InputError("Браузер приостановил аудио. Нажми «Записать пук» ещё раз.");
+            throw new InputError("suspended");
         const rate = ctx.sampleRate;
         const samples = new Float32Array(limitSeconds * rate);
         const source = this.source = ctx.createMediaStreamSource(stream);
@@ -84,7 +89,7 @@ export class Session {
         };
         if (ctx.audioWorklet && typeof AudioWorkletNode !== "undefined") {
             try {
-                await ctx.audioWorklet.addModule(new URL("./capture.js?v=d31f18ebc737", import.meta.url));
+                await ctx.audioWorklet.addModule(new URL("./capture.js?v=b5cf64c81d94", import.meta.url));
                 if (this.cancelled)
                     throw new Error("cancelled");
                 const reader = new AudioWorkletNode(ctx, "pcm-reader", {
@@ -147,7 +152,7 @@ export class Session {
         await new Promise((resolve, reject) => {
             this.finish = resolve;
             node.onended = () => resolve();
-            this.timer = window.setTimeout(() => reject(new InputError("Не удалось воспроизвести демо. Попробуй ещё раз.")), 6000);
+            this.timer = window.setTimeout(() => reject(new InputError("demoTimeout")), 6000);
             node.start();
             update();
         });
@@ -155,9 +160,9 @@ export class Session {
     }
     async fromFile(file) {
         if (file.size > 10 * 1024 * 1024)
-            throw new InputError("Выбери аудиофайл до 10 МБ и одной минуты.");
+            throw new InputError("large");
         if (!file.size)
-            throw new InputError("Файл пуст. Выбери другую запись.");
+            throw new InputError("empty");
         // Inspect the duration without decoding a long compressed recording into memory.
         const audio = new Audio();
         const url = URL.createObjectURL(file);
@@ -170,7 +175,7 @@ export class Session {
                 audio.src = url;
             });
             if (Number.isFinite(audio.duration) && audio.duration > 60.05) {
-                throw new InputError("Запись длиннее минуты. Выбери фрагмент покороче.");
+                throw new InputError("long");
             }
         }
         finally {
@@ -184,7 +189,7 @@ export class Session {
         const decoder = new OfflineAudioContext(1, 1, 48000);
         const buffer = await decoder.decodeAudioData(await file.arrayBuffer());
         if (buffer.duration > 60.05)
-            throw new InputError("Запись длиннее минуты. Выбери фрагмент покороче.");
+            throw new InputError("long");
         // Use the loudest channel, so a stereo recording with one silent side also works.
         let samples = buffer.getChannelData(0), loudest = -1;
         for (let i = 0; i < buffer.numberOfChannels; i++) {

@@ -71,6 +71,7 @@ const scenes = {
         ["Сонный медведь", "В берлоге перевернулись на другой бок. В палатке напротив тоже. Очень медленно."]
     ]
 };
+export const sceneList = Object.values(scenes).flat();
 function classify({ peakDb, bursts, activeSeconds }) {
     if (peakDb < -26)
         return "quiet";

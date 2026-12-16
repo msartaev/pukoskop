@@ -10,8 +10,8 @@
   <meta property="og:description" content="Один пук — и всё меню как на ладони. Проверь в демо со звуком.">
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
   <link rel="preload" href="./manrope700.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=d31f18ebc737">
-  <script type="module" src="./app.js?v=d31f18ebc737"></script>
+  <link rel="stylesheet" href="./style.css?v=b5cf64c81d94">
+  <script type="module" src="./app.js?v=b5cf64c81d94"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="defs" aria-hidden="true">
@@ -26,22 +26,34 @@
     <symbol id="spark" viewBox="0 0 32 40"><path d="M16 2Q17.5 18 30 20Q17.5 22 16 38Q14.5 22 2 20Q14.5 18 16 2Z" /></symbol>
   </svg>
   <header>
-    <div class="brand"><img alt="" src="./mark.svg" width="48" height="40">Пукоскоп</div>
+    <div class="brand"><img alt="" src="./mark.svg" width="48" height="40"><span data-i18n="brand">Пукоскоп</span></div>
+    <label class="locale">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.3" ry="10"/><path d="M2 12h20"/></svg>
+      <span id="currentLanguage" aria-hidden="true">RU</span>
+      <svg class="icon chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+      <select id="language" aria-label="Выбрать язык">
+        <option value="ru" lang="ru">Русский</option>
+        <option value="en" lang="en">English</option>
+        <option value="es" lang="es">Español</option>
+        <option value="id" lang="id">Bahasa Indonesia</option>
+        <option value="zh" lang="zh-Hans">简体中文</option>
+      </select>
+    </label>
     <button id="help" type="button" aria-haspopup="dialog">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4.3 2.7Q12 12.3 12 14m0 3h.01"/></svg>
-      Как это работает?
+      <span data-i18n="help">Как это работает?</span>
     </button>
   </header>
   <main>
     <section id="home" aria-labelledby="headline">
-      <h1 id="headline">Что ты сегодня ел?</h1>
-      <p class="lead">Запиши пук и получи расшифровку рациона за день</p>
+      <h1 id="headline" data-i18n="headline">Что ты сегодня ел?</h1>
+      <p class="lead" data-i18n="lead">Запиши пук и получи расшифровку рациона за день</p>
       <div class="machine" data-mode="idle">
         <svg class="rays" viewBox="0 0 65 66" aria-hidden="true"><path d="m45 5 13 24M12 23l32 21M5 56l28 3"/></svg>
         <svg class="twinkle" viewBox="0 0 86 94" aria-hidden="true"><use href="#spark" x="4" y="22" width="51" height="68"/><use href="#spark" x="51" y="1" width="30" height="42"/></svg>
         <i class="screw tl"></i><i class="screw tr"></i><i class="screw bl"></i><i class="screw br"></i>
         <div class="display">
-          <div class="readout"><span class="state" id="status" role="status">Готов к записи</span><span id="time">00:00</span></div>
+          <div class="readout"><span class="state" id="status" role="status" data-i18n="idle">Готов к записи</span><span id="time">00:00</span></div>
           <div class="scene" aria-hidden="true">
             <canvas id="wave"></canvas>
             <div class="mascot">
@@ -54,19 +66,19 @@
           <div class="meter" aria-hidden="true"><span id="progress"></span></div>
         </div>
         <div class="controls">
-          <button type="button" class="key primary" id="record"><svg class="icon" aria-hidden="true"><use href="#mic"/></svg><span>Записать пук</span></button>
-          <button type="button" class="key" id="upload"><svg class="icon" aria-hidden="true"><use href="#folder"/></svg><span>Выбрать файл</span></button>
+          <button type="button" class="key primary" id="record"><svg class="icon" aria-hidden="true"><use href="#mic"/></svg><span data-i18n="recordButton">Записать пук</span></button>
+          <button type="button" class="key" id="upload"><svg class="icon" aria-hidden="true"><use href="#folder"/></svg><span data-i18n="upload">Выбрать файл</span></button>
           <input type="file" id="file" hidden accept="audio/*,.wav,.mp3,.m4a,.aac,.ogg,.opus,.webm,.flac,.mp4">
         </div>
         <div class="console-row">
           <i class="grille"></i>
-          <button id="demo" type="button"><svg class="icon" aria-hidden="true"><use href="#play"/></svg><span>Демо со звуком</span></button>
+          <button id="demo" type="button"><svg class="icon" aria-hidden="true"><use href="#play"/></svg><span data-i18n="demoButton">Демо со звуком</span></button>
           <i class="grille"></i>
         </div>
       </div>
       <p id="error" role="alert" hidden></p>
-      <p class="privacy"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg>Аудио остаётся на твоём устройстве</p>
-      <noscript>Чтобы включить Пукоскоп, разреши JavaScript в браузере.</noscript>
+      <p class="privacy"><svg class="icon" aria-hidden="true"><use href="#lock"/></svg><span data-i18n="privacy">Аудио остаётся на твоём устройстве</span></p>
+      <noscript data-i18n="noScript">Чтобы включить Пукоскоп, разреши JavaScript в браузере.</noscript>
     </section>
     <section id="result" aria-labelledby="resultTitle" hidden>
       <article class="ticket">
@@ -76,30 +88,35 @@
         </div>
         <p id="verdict"></p>
         <dl id="facts">
-          <div><dt>Запись</dt><dd id="duration"></dd></div>
-          <div><dt>Пик сигнала</dt><dd id="peak"></dd></div>
-          <div><dt>Всплески</dt><dd id="bursts"></dd></div>
+          <div><dt data-i18n="length">Запись</dt><dd id="duration"></dd></div>
+          <div><dt data-i18n="peak">Пик сигнала</dt><dd id="peak"></dd></div>
+          <div><dt data-i18n="bursts">Всплески</dt><dd id="bursts"></dd></div>
         </dl>
-        <div class="menu"><h3>Меню по версии Пукоскопа</h3><div id="dishes"></div>
-        <div class="total"><b>Итого за день</b><span id="weight"></span><strong id="calories"></strong></div></div>
+        <div class="menu"><h3 data-i18n="menu">Меню по версии Пукоскопа</h3><div id="dishes"></div>
+        <div class="total"><b data-i18n="total">Итого за день</b><span id="weight"></span><strong id="calories"></strong></div></div>
       </article>
       <div class="controls">
-        <button id="restart" class="key" type="button"><svg class="icon" aria-hidden="true"><use href="#again"/></svg>Ещё раз</button>
-        <button id="share" type="button" class="key primary"><svg class="icon" aria-hidden="true"><use href="#shareIcon"/></svg><span>Поделиться</span></button>
+        <button id="restart" class="key" type="button"><svg class="icon" aria-hidden="true"><use href="#again"/></svg><span data-i18n="restart">Ещё раз</span></button>
+        <button id="share" type="button" class="key primary"><svg class="icon" aria-hidden="true"><use href="#shareIcon"/></svg><span data-i18n="share">Поделиться</span></button>
       </div>
+      <button id="copyInvite" type="button">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg>
+        <span data-i18n="copy">Скопировать приглашение со ссылкой</span>
+      </button>
       <p id="shareStatus" role="status"></p>
-      <a id="download" download="pukoskop.png" hidden>Скачать карточку</a>
-      <a id="support" hidden target="_blank" rel="noopener noreferrer">Поддержать проект на Boosty</a>
+      <textarea id="manualCopy" aria-labelledby="shareStatus" rows="2" readonly hidden></textarea>
+      <a id="download" download="pukoskop.png" hidden data-i18n="save">Скачать карточку</a>
+      <a id="support" hidden target="_blank" rel="noopener noreferrer" data-i18n="support">Поддержать проект на Boosty</a>
     </section>
   </main>
   <dialog id="about" aria-labelledby="faq">
     <button class="close" type="button" aria-label="Закрыть"><svg class="icon" aria-hidden="true"><use href="#cross"/></svg></button>
-    <h2 id="faq">Как это работает?</h2>
-    <p>Нажми «Записать пук» и разреши доступ к микрофону. Есть 7 секунд. Если управишься раньше, нажми «Готово».</p>
-    <p>Можно выбрать готовую запись длительностью до минуты и размером до 10 МБ или включить демо.</p>
-    <p>Пукоскоп измерит длительность записи, пиковый уровень сигнала и число всплесков. В отчёте ты увидишь эти показатели, меню и итог за день.</p>
-    <p>Всё происходит в браузере. Аудио никуда не отправляется. Поделиться можно только картинкой с результатом.</p>
-    <button type="button" class="key primary close">Понятно</button>
+    <h2 id="faq" data-i18n="help">Как это работает?</h2>
+    <p data-i18n="faqRecord">Нажми «Записать пук» и разреши доступ к микрофону. Есть 7 секунд. Если управишься раньше, нажми «Готово».</p>
+    <p data-i18n="faqFile">Можно выбрать готовую запись длительностью до минуты и размером до 10 МБ или включить демо.</p>
+    <p data-i18n="faqReport">Пукоскоп измерит длительность записи, пиковый уровень сигнала и число всплесков. В отчёте ты увидишь эти показатели, меню и итог за день.</p>
+    <p data-i18n="faqPrivacy">Всё происходит в браузере. Друзьям можно отправить карточку и ссылку на Пукоскоп. Сама запись останется у тебя.</p>
+    <button type="button" class="key primary close" data-i18n="gotIt">Понятно</button>
   </dialog>
 </body>
 </html>
